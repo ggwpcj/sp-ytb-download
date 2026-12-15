@@ -429,14 +429,16 @@ Item {
     }
 
     // 弹窗：添加链接
-    Dialog {
+    Popup {
         id: addLinkDialog
         property string targetGroupId: ""
-        title: "添加预设链接"
         modal: true
-        anchors.centerIn: parent
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        x: parent ? Math.round((parent.width - width) / 2) : 0
+        y: parent ? Math.round((parent.height - height) / 2) : 0
         width: Math.min(parent.width - PluginTheme.dp(24), PluginTheme.dp(420))
-        standardButtons: Dialog.Ok | Dialog.Cancel
+        padding: PluginTheme.dp(14)
+
         background: Rectangle {
             color: PluginTheme.surface
             border.color: PluginTheme.border
@@ -444,7 +446,7 @@ Item {
             radius: PluginTheme.dp(8)
         }
 
-        onAccepted: {
+        function submit() {
             const raw = String(addLinkUrlField.text || "").trim()
             const alias = String(addLinkAliasField.text || "").trim()
             const groupIdx = addLinkGroupSelect.currentIndex
@@ -463,11 +465,20 @@ Item {
                 else
                     root.statusMessage("未识别到有效 YouTube 链接或链接已存在")
             }
+            addLinkDialog.close()
         }
 
         Column {
             width: parent.width
-            spacing: PluginTheme.dp(8)
+            spacing: PluginTheme.dp(10)
+
+            Text {
+                text: "添加预设链接"
+                color: PluginTheme.text
+                font.family: PluginTheme.fontFamily
+                font.pixelSize: PluginTheme.controlFontSize + 1
+                font.bold: true
+            }
 
             Row {
                 width: parent.width
@@ -525,126 +536,267 @@ Item {
                     }
                 }
             }
+
+            Row {
+                anchors.right: parent.right
+                spacing: PluginTheme.dp(8)
+
+                AppButton {
+                    text: "取消"
+                    outlineGhost: true
+                    onClicked: addLinkDialog.close()
+                }
+                AppButton {
+                    text: "确定"
+                    primary: true
+                    onClicked: addLinkDialog.submit()
+                }
+            }
         }
     }
 
     // 弹窗：新建分组
-    Dialog {
+    Popup {
         id: newGroupDialog
-        title: "新建分组"
         modal: true
-        anchors.centerIn: parent
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        x: parent ? Math.round((parent.width - width) / 2) : 0
+        y: parent ? Math.round((parent.height - height) / 2) : 0
         width: Math.min(parent.width - PluginTheme.dp(24), PluginTheme.dp(340))
-        standardButtons: Dialog.Ok | Dialog.Cancel
+        padding: PluginTheme.dp(14)
+
         background: Rectangle {
             color: PluginTheme.surface
             border.color: PluginTheme.border
             border.width: PluginTheme.physicalPixel
             radius: PluginTheme.dp(8)
         }
-        onAccepted: {
-            if (root.presetStore.addGroup(newGroupField.text))
-                root.statusMessage("已创建分组")
-            else
-                root.statusMessage("分组名称无效或已达上限")
-        }
-        AppTextField {
-            id: newGroupField
+
+        Column {
             width: parent.width
-            placeholderText: "请输入分组名称"
-            floatingPlaceholder: false
+            spacing: PluginTheme.dp(10)
+
+            Text {
+                text: "新建分组"
+                color: PluginTheme.text
+                font.family: PluginTheme.fontFamily
+                font.pixelSize: PluginTheme.controlFontSize + 1
+                font.bold: true
+            }
+
+            AppTextField {
+                id: newGroupField
+                width: parent.width
+                placeholderText: "请输入分组名称"
+                floatingPlaceholder: false
+            }
+
+            Row {
+                anchors.right: parent.right
+                spacing: PluginTheme.dp(8)
+
+                AppButton {
+                    text: "取消"
+                    outlineGhost: true
+                    onClicked: newGroupDialog.close()
+                }
+                AppButton {
+                    text: "确定"
+                    primary: true
+                    onClicked: {
+                        if (root.presetStore.addGroup(newGroupField.text))
+                            root.statusMessage("已创建分组")
+                        else
+                            root.statusMessage("分组名称无效或已达上限")
+                        newGroupDialog.close()
+                    }
+                }
+            }
         }
     }
 
     // 弹窗：重命名分组
-    Dialog {
+    Popup {
         id: renameGroupDialog
         property string targetGroupId: ""
-        title: "重命名分组"
         modal: true
-        anchors.centerIn: parent
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        x: parent ? Math.round((parent.width - width) / 2) : 0
+        y: parent ? Math.round((parent.height - height) / 2) : 0
         width: Math.min(parent.width - PluginTheme.dp(24), PluginTheme.dp(340))
-        standardButtons: Dialog.Ok | Dialog.Cancel
+        padding: PluginTheme.dp(14)
+
         background: Rectangle {
             color: PluginTheme.surface
             border.color: PluginTheme.border
             border.width: PluginTheme.physicalPixel
             radius: PluginTheme.dp(8)
         }
-        onAccepted: {
-            if (root.presetStore.renameGroup(renameGroupDialog.targetGroupId, renameGroupField.text))
-                root.statusMessage("分组已重命名")
-        }
-        AppTextField {
-            id: renameGroupField
+
+        Column {
             width: parent.width
-            placeholderText: "请输入新的分组名称"
-            floatingPlaceholder: false
+            spacing: PluginTheme.dp(10)
+
+            Text {
+                text: "重命名分组"
+                color: PluginTheme.text
+                font.family: PluginTheme.fontFamily
+                font.pixelSize: PluginTheme.controlFontSize + 1
+                font.bold: true
+            }
+
+            AppTextField {
+                id: renameGroupField
+                width: parent.width
+                placeholderText: "请输入新的分组名称"
+                floatingPlaceholder: false
+            }
+
+            Row {
+                anchors.right: parent.right
+                spacing: PluginTheme.dp(8)
+
+                AppButton {
+                    text: "取消"
+                    outlineGhost: true
+                    onClicked: renameGroupDialog.close()
+                }
+                AppButton {
+                    text: "确定"
+                    primary: true
+                    onClicked: {
+                        if (root.presetStore.renameGroup(renameGroupDialog.targetGroupId, renameGroupField.text))
+                            root.statusMessage("分组已重命名")
+                        renameGroupDialog.close()
+                    }
+                }
+            }
         }
     }
 
     // 弹窗：重命名链接别名
-    Dialog {
+    Popup {
         id: renameLinkDialog
         property string targetUrl: ""
-        title: "重命名 / 设置别名"
         modal: true
-        anchors.centerIn: parent
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        x: parent ? Math.round((parent.width - width) / 2) : 0
+        y: parent ? Math.round((parent.height - height) / 2) : 0
         width: Math.min(parent.width - PluginTheme.dp(24), PluginTheme.dp(360))
-        standardButtons: Dialog.Ok | Dialog.Cancel
+        padding: PluginTheme.dp(14)
+
         background: Rectangle {
             color: PluginTheme.surface
             border.color: PluginTheme.border
             border.width: PluginTheme.physicalPixel
             radius: PluginTheme.dp(8)
         }
-        onAccepted: {
-            if (root.presetStore.setAlias(renameLinkDialog.targetUrl, renameLinkField.text))
-                root.statusMessage("已更新预设名称")
-        }
-        AppTextField {
-            id: renameLinkField
+
+        Column {
             width: parent.width
-            placeholderText: "请输入别名（留空则显示原链接）"
-            floatingPlaceholder: false
+            spacing: PluginTheme.dp(10)
+
+            Text {
+                text: "重命名 / 设置别名"
+                color: PluginTheme.text
+                font.family: PluginTheme.fontFamily
+                font.pixelSize: PluginTheme.controlFontSize + 1
+                font.bold: true
+            }
+
+            AppTextField {
+                id: renameLinkField
+                width: parent.width
+                placeholderText: "请输入别名（留空则显示原链接）"
+                floatingPlaceholder: false
+            }
+
+            Row {
+                anchors.right: parent.right
+                spacing: PluginTheme.dp(8)
+
+                AppButton {
+                    text: "取消"
+                    outlineGhost: true
+                    onClicked: renameLinkDialog.close()
+                }
+                AppButton {
+                    text: "确定"
+                    primary: true
+                    onClicked: {
+                        if (root.presetStore.setAlias(renameLinkDialog.targetUrl, renameLinkField.text))
+                            root.statusMessage("已更新预设名称")
+                        renameLinkDialog.close()
+                    }
+                }
+            }
         }
     }
 
     // 弹窗：编辑链接
-    Dialog {
+    Popup {
         id: editLinkDialog
         property string oldUrl: ""
-        title: "修改 / 编辑链接"
         modal: true
-        anchors.centerIn: parent
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        x: parent ? Math.round((parent.width - width) / 2) : 0
+        y: parent ? Math.round((parent.height - height) / 2) : 0
         width: Math.min(parent.width - PluginTheme.dp(24), PluginTheme.dp(400))
-        standardButtons: Dialog.Ok | Dialog.Cancel
+        padding: PluginTheme.dp(14)
+
         background: Rectangle {
             color: PluginTheme.surface
             border.color: PluginTheme.border
             border.width: PluginTheme.physicalPixel
             radius: PluginTheme.dp(8)
         }
-        onAccepted: {
-            if (root.presetStore.editLink(editLinkDialog.oldUrl, editLinkUrlField.text, editLinkAliasField.text))
-                root.statusMessage("已更新预设链接")
-            else
-                root.statusMessage("链接格式无效或与已有预设重复")
-        }
+
         Column {
             width: parent.width
-            spacing: PluginTheme.dp(8)
+            spacing: PluginTheme.dp(10)
+
+            Text {
+                text: "修改 / 编辑链接"
+                color: PluginTheme.text
+                font.family: PluginTheme.fontFamily
+                font.pixelSize: PluginTheme.controlFontSize + 1
+                font.bold: true
+            }
+
             AppTextField {
                 id: editLinkUrlField
                 width: parent.width
                 placeholderText: "YouTube 频道、播放清单或视频链接"
                 floatingPlaceholder: false
             }
+
             AppTextField {
                 id: editLinkAliasField
                 width: parent.width
                 placeholderText: "别名/名称（可选）"
                 floatingPlaceholder: false
+            }
+
+            Row {
+                anchors.right: parent.right
+                spacing: PluginTheme.dp(8)
+
+                AppButton {
+                    text: "取消"
+                    outlineGhost: true
+                    onClicked: editLinkDialog.close()
+                }
+                AppButton {
+                    text: "确定"
+                    primary: true
+                    onClicked: {
+                        if (root.presetStore.editLink(editLinkDialog.oldUrl, editLinkUrlField.text, editLinkAliasField.text))
+                            root.statusMessage("已更新预设链接")
+                        else
+                            root.statusMessage("链接格式无效或与已有预设重复")
+                        editLinkDialog.close()
+                    }
+                }
             }
         }
     }

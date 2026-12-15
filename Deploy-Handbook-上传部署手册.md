@@ -9,15 +9,15 @@
 ## 〇、本次发布前快照（每轮复制一份填写）
 
 ```text
-发布轮次  : v1.33 修复发布（清理 PluginTheme.accent 未定义 QColor 警告） ✅ 2026-12 已完成
+发布轮次  : v1.34 界面优化（预设弹窗改用纯圆角 Popup + 圆角 AppButton） ✅ 2026-12 已完成
 插件名称  : sp-YTB下载（sp-ytb-download-v1）
-版本      : 1.33（最低SP版本 3.1 / 插件API版本 24）
-包名      : sp-sp-ytb-download-v1-v1.33.pkg
-sha256    : 259815229b1a978e9b3ac5b86127cb615dc42f21b52867dc0e6ecf65b46a77a4 ✅
-打包输出  : C:\SPytb-buildw\pkg-v1.33-r1（API 24 打包器，5项校验全过）
-ReleaseTag: v1.33
-Release ID: 483426901
-asset ID  : 885706338 ✅ HASH_MATCH=True
+版本      : 1.34（最低SP版本 3.1 / 插件API版本 24）
+包名      : sp-sp-ytb-download-v1-v1.34.pkg
+sha256    : 07cfb67875564aae445bf885db133d532cb83b36cda6be1289024eda4974a37b ✅
+打包输出  : C:\SPytb-buildw\pkg-v1.34-r1（API 24 打包器，5项校验全过）
+ReleaseTag: v1.34
+Release ID: 483433002
+asset ID  : 885723102 ✅ HASH_MATCH=True
 独立仓库  : https://github.com/ggwpcj/sp-ytb-download
 ```
 
