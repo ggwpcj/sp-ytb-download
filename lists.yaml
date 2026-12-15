@@ -1,9 +1,9 @@
 - name: sp-YTB下载
   id: sp-ytb-download-v1
-  version: '1.29'
+  version: '1.30'
   api_version: 24
   minimum_sp_version: '3.1'
-  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.29/sp-sp-ytb-download-v1-v1.29.pkg
-  sha256: b4894670f9209fc17fb4e871551b5b2d5af2f9e852b185d680921a97ef76b1c9
+  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.30/sp-sp-ytb-download-v1-v1.30.pkg
+  sha256: 5fb3b3ab4b2a42cc1f62025c75717330ca33456fa559316f4309c6b3b3820fff
   author: ggwpcj
-  introduction: 设置页新增频道单次获取上限（默认最新30个）与按最近N天内未下载视频筛选，节省流量并自动跳过已下载视频
+  introduction: 修复预设弹窗 Overlay.modal 类型错误导致界面加载失败的问题，独立提取圆角 PresetDialog 组件

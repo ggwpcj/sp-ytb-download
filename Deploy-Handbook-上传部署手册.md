@@ -9,15 +9,15 @@
 ## 〇、本次发布前快照（每轮复制一份填写）
 
 ```text
-发布轮次  : v1.29 功能发布（频道获取上限默认30个 + 最近N天未下载筛选） ✅ 2026-12 已完成
+发布轮次  : v1.30 紧急修复（移除无效 Overlay.modal、独立 PresetDialog.qml 恢复界面加载） ✅ 2026-12 已完成
 插件名称  : sp-YTB下载（sp-ytb-download-v1）
-版本      : 1.29（最低SP版本 3.1 / 插件API版本 24）
-包名      : sp-sp-ytb-download-v1-v1.29.pkg
-sha256    : b4894670f9209fc17fb4e871551b5b2d5af2f9e852b185d680921a97ef76b1c9 ✅
-打包输出  : C:\SPytb-buildw\pkg-v1.29-r1（API 24 打包器，5项校验全过）
-ReleaseTag: v1.29
-Release ID: 483380755
-asset ID  : 885570889 ✅ HASH_MATCH=True
+版本      : 1.30（最低SP版本 3.1 / 插件API版本 24）
+包名      : sp-sp-ytb-download-v1-v1.30.pkg
+sha256    : 5fb3b3ab4b2a42cc1f62025c75717330ca33456fa559316f4309c6b3b3820fff ✅
+打包输出  : C:\SPytb-buildw\pkg-v1.30-r1（API 24 打包器，5项校验全过）
+ReleaseTag: v1.30
+Release ID: 483388136
+asset ID  : 885591716 ✅ HASH_MATCH=True
 独立仓库  : https://github.com/ggwpcj/sp-ytb-download
 ```
 
