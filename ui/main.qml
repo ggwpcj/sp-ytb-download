@@ -26,13 +26,10 @@ PluginWorkspacePage {
     property int currentTabIndex: 0
     property int queueRevision: 0
     property int queueBadgeCount: 0
-    property int maxConcurrentDownloads: Math.max(1, Number(root.spPlugin.get("maxConcurrentDownloads", 3) || 3))
-    property int channelMaxVideos: {
-        const raw = root.spPlugin.get("channelMaxVideos", 30)
-        return raw === undefined || raw === null ? 30 : Math.max(0, Number(raw))
-    }
-    property int channelRecentDays: Math.max(0, Number(root.spPlugin.get("channelRecentDays", 0) || 0))
-    property var downloadedVideoIds: root.spPlugin.get("downloadedVideoIds", ({})) || ({})
+    property int maxConcurrentDownloads: 3
+    property int channelMaxVideos: 30
+    property int channelRecentDays: 0
+    property var downloadedVideoIds: ({})
     readonly property int downloadedRecordCount: Object.keys(root.downloadedVideoIds || ({})).length
     property string saveDirectoryPath: String(root.spPlugin.get("saveDirectory", "") || "")
     readonly property alias taskModelRef: taskModel
@@ -2689,6 +2686,10 @@ PluginWorkspacePage {
             root.spPlugin.set("route", root.routeValue)
         root.unifiedQualityHeight = Number(root.spPlugin.get("unifiedQualityHeight", 0) || 0)
         root.maxConcurrentDownloads = Math.max(1, Number(root.spPlugin.get("maxConcurrentDownloads", 3) || 3))
+        const savedMaxVideos = root.spPlugin.get("channelMaxVideos", 30)
+        root.channelMaxVideos = savedMaxVideos === undefined || savedMaxVideos === null ? 30 : Math.max(0, Number(savedMaxVideos))
+        root.channelRecentDays = Math.max(0, Number(root.spPlugin.get("channelRecentDays", 0) || 0))
+        root.downloadedVideoIds = root.spPlugin.get("downloadedVideoIds", ({})) || ({})
         root.recomputeTaskSummary()
     }
 

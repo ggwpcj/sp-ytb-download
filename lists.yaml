@@ -1,9 +1,9 @@
 - name: sp-YTB下载
   id: sp-ytb-download-v1
-  version: '1.30'
+  version: '1.31'
   api_version: 24
   minimum_sp_version: '3.1'
-  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.30/sp-sp-ytb-download-v1-v1.30.pkg
-  sha256: 5fb3b3ab4b2a42cc1f62025c75717330ca33456fa559316f4309c6b3b3820fff
+  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.31/sp-sp-ytb-download-v1-v1.31.pkg
+  sha256: cf75973096dbad0558c94eb86f5abffc958923fda19fa7636233b31e283875b2
   author: ggwpcj
-  introduction: 修复预设弹窗 Overlay.modal 类型错误导致界面加载失败的问题，独立提取圆角 PresetDialog 组件
+  introduction: 恢复标准圆角 Dialog 与简化属性初始化，修复界面加载失败问题

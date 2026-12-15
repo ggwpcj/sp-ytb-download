@@ -429,11 +429,20 @@ Item {
     }
 
     // 弹窗：添加链接
-    PresetDialog {
+    Dialog {
         id: addLinkDialog
         property string targetGroupId: ""
         title: "添加预设链接"
+        modal: true
+        anchors.centerIn: parent
         width: Math.min(parent.width - PluginTheme.dp(24), PluginTheme.dp(420))
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        background: Rectangle {
+            color: PluginTheme.surface
+            border.color: PluginTheme.border
+            border.width: PluginTheme.physicalPixel
+            radius: PluginTheme.dp(8)
+        }
 
         onAccepted: {
             const raw = String(addLinkUrlField.text || "").trim()
@@ -520,10 +529,19 @@ Item {
     }
 
     // 弹窗：新建分组
-    PresetDialog {
+    Dialog {
         id: newGroupDialog
         title: "新建分组"
+        modal: true
+        anchors.centerIn: parent
         width: Math.min(parent.width - PluginTheme.dp(24), PluginTheme.dp(340))
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        background: Rectangle {
+            color: PluginTheme.surface
+            border.color: PluginTheme.border
+            border.width: PluginTheme.physicalPixel
+            radius: PluginTheme.dp(8)
+        }
         onAccepted: {
             if (root.presetStore.addGroup(newGroupField.text))
                 root.statusMessage("已创建分组")
@@ -539,11 +557,20 @@ Item {
     }
 
     // 弹窗：重命名分组
-    PresetDialog {
+    Dialog {
         id: renameGroupDialog
         property string targetGroupId: ""
         title: "重命名分组"
+        modal: true
+        anchors.centerIn: parent
         width: Math.min(parent.width - PluginTheme.dp(24), PluginTheme.dp(340))
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        background: Rectangle {
+            color: PluginTheme.surface
+            border.color: PluginTheme.border
+            border.width: PluginTheme.physicalPixel
+            radius: PluginTheme.dp(8)
+        }
         onAccepted: {
             if (root.presetStore.renameGroup(renameGroupDialog.targetGroupId, renameGroupField.text))
                 root.statusMessage("分组已重命名")
@@ -557,11 +584,20 @@ Item {
     }
 
     // 弹窗：重命名链接别名
-    PresetDialog {
+    Dialog {
         id: renameLinkDialog
         property string targetUrl: ""
         title: "重命名 / 设置别名"
+        modal: true
+        anchors.centerIn: parent
         width: Math.min(parent.width - PluginTheme.dp(24), PluginTheme.dp(360))
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        background: Rectangle {
+            color: PluginTheme.surface
+            border.color: PluginTheme.border
+            border.width: PluginTheme.physicalPixel
+            radius: PluginTheme.dp(8)
+        }
         onAccepted: {
             if (root.presetStore.setAlias(renameLinkDialog.targetUrl, renameLinkField.text))
                 root.statusMessage("已更新预设名称")
@@ -575,11 +611,20 @@ Item {
     }
 
     // 弹窗：编辑链接
-    PresetDialog {
+    Dialog {
         id: editLinkDialog
         property string oldUrl: ""
         title: "修改 / 编辑链接"
+        modal: true
+        anchors.centerIn: parent
         width: Math.min(parent.width - PluginTheme.dp(24), PluginTheme.dp(400))
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        background: Rectangle {
+            color: PluginTheme.surface
+            border.color: PluginTheme.border
+            border.width: PluginTheme.physicalPixel
+            radius: PluginTheme.dp(8)
+        }
         onAccepted: {
             if (root.presetStore.editLink(editLinkDialog.oldUrl, editLinkUrlField.text, editLinkAliasField.text))
                 root.statusMessage("已更新预设链接")
