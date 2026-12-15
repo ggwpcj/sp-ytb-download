@@ -9,16 +9,16 @@
 ## 〇、本次发布前快照（每轮复制一份填写）
 
 ```text
-发布轮次  : v1.24 基线（待首轮打包发布）
+发布轮次  : v1.24 首轮发布（四标签页侧栏重构 + 独立仓库上线） ✅ 2026-12 已完成
 插件名称  : sp-YTB下载（sp-ytb-download-v1）
 版本      : 1.24（最低SP版本 3.1 / 插件API版本 24）
-包名      : sp-ytb-download-v1.24.pkg
-sha256    : <部署后回填>
-打包输出  : C:\SPytb-buildw\pkg-v1.24-r1（全新目录）
-ReleaseTag: ytb-v1.24
-Release ID: <部署后回填>
-asset ID  : <部署后回填>
-清单/推送 : <部署后回填>
+包名      : sp-sp-ytb-download-v1-v1.24.pkg
+sha256    : 3a5951f8243013de6432b3e7cd7c79108caa4c21f170efc6ee384f2e73c6598f ✅
+打包输出  : C:\SPytb-buildw\pkg-v1.24-r2（API 24 打包器，5项校验全过）
+ReleaseTag: v1.24
+Release ID: 483195095
+asset ID  : 885027202 ✅ HASH_MATCH=True
+独立仓库  : https://github.com/ggwpcj/sp-ytb-download
 ```
 
 ---
@@ -43,10 +43,10 @@ SP 校验：线上 lists.yaml 的 sha256 == 实际下载的 pkg 文件哈希
 
 1. Python 3.10+，`python` 可用。
 2. 7-Zip：`C:\Program Files\7-Zip\7z.exe`。
-3. 打包器：`C:\SPytb-buildw\sp-plugin-packager\package_plugin.py`（若放在其他路径，命令中同步替换）。
-4. Token：`C:\SPytb-buildw\GITHUB_TOKEN.txt`（敏感，仅临时 remote / API 用，推后立即还原；绝不写入任何文件/提交/包/聊天）。
+3. 打包器：`D:\sp-YTB下载\sp-plugin-packager\package_plugin.py`（支持 API 24；已在 `.sp-package-ignore` 与 `.gitignore` 中排除）。
+4. Token：`D:\gugechajian-0905\GITHUB_TOKEN.txt`（敏感，仅临时 remote / API 用，推后立即还原；绝不写入任何文件/提交/包/聊天）。
 5. 源码目录：`D:\sp-YTB下载`。
-6. 发布仓库：`https://github.com/ggwpcj/sp-plugin-library.git`（若与其他插件共用该仓库，**Release Tag 建议固定为 `ytb-vX.Y`**，避免与 `v1.x` 网盘插件 tag 冲突）。
+6. 发布仓库：`https://github.com/ggwpcj/sp-ytb-download.git`（独立仓库，与 `ggwpcj/sp-plugin-library` 网盘插件完全隔离）。
 7. 商城 PR fork（如需提交官方目录）：`C:\SPytb-buildw\pluginfork`（origin 指向 fork `ggwpcj/plugins`，勿指向上游 `spworker2026/plugins`，见铁律 R-14）。
 
 ---
