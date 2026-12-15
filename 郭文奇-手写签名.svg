@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="260" viewBox="0 0 760 260">
+  <rect width="100%" height="100%" fill="white"/>
+  <g transform="rotate(-4 360 130)">
+    <text
+      x="48"
+      y="172"
+      fill="#171717"
+      font-family="KaiTi, STKaiti, SimKai, serif"
+      font-size="154"
+      font-style="italic"
+      letter-spacing="3">郭文奇</text>
+    <path
+      d="M66 207 C180 226, 313 222, 429 205 C502 194, 548 185, 603 193 C631 197, 649 208, 673 225"
+      fill="none"
+      stroke="#171717"
+      stroke-linecap="round"
+      stroke-width="4.5"/>
+    <path
+      d="M604 194 C622 187, 642 184, 661 188"
+      fill="none"
+      stroke="#171717"
+      stroke-linecap="round"
+      stroke-width="2.2"/>
+  </g>
+</svg>

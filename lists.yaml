@@ -1,9 +1,9 @@
 - name: sp-YTB下载
   id: sp-ytb-download-v1
-  version: '1.26'
+  version: '1.27'
   api_version: 24
   minimum_sp_version: '3.1'
-  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.26/sp-sp-ytb-download-v1-v1.26.pkg
-  sha256: c925e851d1bc331a65ae62277ea6dc4c38e4c152f914927cf841b745f844fad9
+  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.27/sp-sp-ytb-download-v1-v1.27.pkg
+  sha256: 1a5d36c2fc09a2f5882d974c55a5051757fe50f3c1d45095ede9fd77586881e4
   author: ggwpcj
-  introduction: 修复首标签选中白色块、移除默认空视频卡片、修复预设点击与线路读取引用错误并支持单击预设直接解析
+  introduction: 预设管理改用 SP 官方圆角 AppContextMenu 及多级子菜单，预设链接改为双击解析（单击仅选中）

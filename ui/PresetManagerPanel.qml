@@ -14,10 +14,98 @@ Item {
     property var copyTextProvider: function(text) { return false }
 
     property string searchQuery: ""
+    property string selectedRowId: ""
     property var contextRow: ({})
 
     signal parsePresetRequested(string url)
     signal statusMessage(string message)
+
+    function buildLinkMenuActions(row) {
+        const currentParent = String(row.parent || "")
+        const groups = root.presetStore ? (root.presetStore.groups || []) : []
+        const moveChildren = [
+            {"text": "移出分组（放到顶层）", "action": "move_group:", "available": currentParent.length > 0}
+        ]
+        for (let i = 0; i < groups.length; ++i) {
+            const g = groups[i]
+            const gid = String(g.id || "")
+            moveChildren.push({
+                "text": String(g.name || "未命名分组"),
+                "action": "move_group:" + gid,
+                "available": currentParent !== gid
+            })
+        }
+        return [
+            {"text": "立即解析", "action": "parse", "available": true},
+            {"text": "重命名 / 设置别名", "action": "rename_link", "available": true},
+            {"text": "修改 / 编辑链接", "action": "edit_link", "available": true},
+            {"separator": true},
+            {"text": "移动到分组", "children": moveChildren},
+            {"text": "排序操作", "children": [
+                {"text": "置顶", "action": "move_top", "available": true},
+                {"text": "上移一位", "action": "move_up", "available": true},
+                {"text": "下移一位", "action": "move_down", "available": true}
+            ]},
+            {"separator": true},
+            {"text": "复制链接", "action": "copy_link", "available": true},
+            {"text": "删除", "action": "delete_link", "available": true}
+        ]
+    }
+
+    function buildGroupMenuActions(row) {
+        return [
+            {"text": "向此分组添加链接", "action": "add_to_group", "available": true},
+            {"text": "重命名分组", "action": "rename_group", "available": true},
+            {"text": row.expanded ? "折叠分组" : "展开分组", "action": "toggle_group", "available": true},
+            {"text": "分组排序", "children": [
+                {"text": "上移分组", "action": "move_up", "available": true},
+                {"text": "下移分组", "action": "move_down", "available": true}
+            ]},
+            {"separator": true},
+            {"text": "删除分组（保留组内链接）", "action": "delete_group", "available": true}
+        ]
+    }
+
+    function handleContextAction(actionObj) {
+        const action = typeof actionObj === "string"
+                ? actionObj : String((actionObj && actionObj.action) || "")
+        const row = root.contextRow || ({})
+        const id = String(row.id || row.url || "")
+        const url = String(row.url || "")
+        if (!action.length)
+            return
+        if (action === "parse") {
+            root.parsePresetRequested(url)
+        } else if (action === "rename_link") {
+            root.openRenameLinkDialog(row)
+        } else if (action === "edit_link") {
+            root.openEditLinkDialog(row)
+        } else if (action.indexOf("move_group:") === 0) {
+            const targetGroup = action.slice("move_group:".length)
+            root.presetStore.moveToGroup(url, targetGroup)
+        } else if (action === "move_top") {
+            root.presetStore.moveToTop(id)
+        } else if (action === "move_up") {
+            root.presetStore.moveStep(id, -1)
+        } else if (action === "move_down") {
+            root.presetStore.moveStep(id, 1)
+        } else if (action === "copy_link") {
+            root.copyTextProvider(url)
+            root.statusMessage("已复制预设链接")
+        } else if (action === "delete_link") {
+            root.presetStore.remove(url)
+            root.statusMessage("已删除预设链接")
+        } else if (action === "add_to_group") {
+            root.openAddLinkDialog(id)
+        } else if (action === "rename_group") {
+            root.openRenameGroupDialog(row)
+        } else if (action === "toggle_group") {
+            root.presetStore.toggle(id)
+        } else if (action === "delete_group") {
+            root.presetStore.remove(id)
+            root.statusMessage("已删除分组，组内链接已保留到顶层")
+        }
+    }
 
     function linkKindLabel(url) {
         const text = String(url || "")
@@ -178,12 +266,13 @@ Item {
                     readonly property bool isGroup: String(modelData.kind || "link") === "group"
                     readonly property int depth: Number(modelData.depth || 0)
 
+                    readonly property bool selected: root.selectedRowId === String(modelData.id || modelData.url || "")
                     width: Math.max(0, presetListView.width - PluginTheme.dp(8))
                     height: isGroup ? PluginTheme.controlHeight + PluginTheme.dp(4)
                                     : PluginTheme.dp(46)
                     radius: PluginTheme.dp(4)
-                    color: rowMouse.containsMouse ? PluginTheme.field : PluginTheme.surface
-                    border.color: isGroup ? PluginTheme.border : "transparent"
+                    color: (rowMouse.containsMouse || selected) ? PluginTheme.field : PluginTheme.surface
+                    border.color: selected ? PluginTheme.accent : (isGroup ? PluginTheme.border : "transparent")
                     border.width: PluginTheme.physicalPixel
 
                     MouseArea {
@@ -192,17 +281,21 @@ Item {
                         hoverEnabled: true
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onClicked: function(mouse) {
+                            root.selectedRowId = String(presetRowCard.modelData.id || presetRowCard.modelData.url || "")
                             if (mouse.button === Qt.RightButton) {
                                 root.contextRow = presetRowCard.modelData
-                                if (presetRowCard.isGroup)
-                                    groupContextMenu.popup()
-                                else
-                                    linkContextMenu.popup()
+                                const actions = presetRowCard.isGroup
+                                        ? root.buildGroupMenuActions(presetRowCard.modelData)
+                                        : root.buildLinkMenuActions(presetRowCard.modelData)
+                                contextMenu.openForActionsAtItem(actions, rowMouse, mouse.x, mouse.y)
                                 return
                             }
                             if (presetRowCard.isGroup) {
                                 root.presetStore.toggle(String(presetRowCard.modelData.id || ""))
-                            } else {
+                            }
+                        }
+                        onDoubleClicked: function(mouse) {
+                            if (mouse.button === Qt.LeftButton && !presetRowCard.isGroup) {
                                 root.parsePresetRequested(String(presetRowCard.modelData.url || ""))
                             }
                         }
@@ -327,112 +420,11 @@ Item {
         }
     }
 
-    // 链接右键菜单（含二级子菜单）
-    Menu {
-        id: linkContextMenu
-
-        MenuItem {
-            text: "立即解析"
-            onTriggered: root.parsePresetRequested(String(root.contextRow.url || ""))
-        }
-        MenuItem {
-            text: "重命名 / 设置别名"
-            onTriggered: root.openRenameLinkDialog(root.contextRow)
-        }
-        MenuItem {
-            text: "修改 / 编辑链接"
-            onTriggered: root.openEditLinkDialog(root.contextRow)
-        }
-        Menu {
-            id: moveGroupSubmenu
-            title: "移动到分组"
-
-            MenuItem {
-                text: "移出分组（放到顶层）"
-                enabled: String(root.contextRow.parent || "").length > 0
-                onTriggered: root.presetStore.moveToGroup(String(root.contextRow.url || ""), "")
-            }
-
-            Instantiator {
-                model: root.presetStore ? root.presetStore.groups : []
-                delegate: MenuItem {
-                    required property var modelData
-                    text: String(modelData.name || "未命名分组")
-                    enabled: String(root.contextRow.parent || "") !== String(modelData.id || "")
-                    onTriggered: root.presetStore.moveToGroup(String(root.contextRow.url || ""), String(modelData.id || ""))
-                }
-                onObjectAdded: function(index, object) {
-                    moveGroupSubmenu.insertItem(index + 1, object)
-                }
-                onObjectRemoved: function(index, object) {
-                    moveGroupSubmenu.removeItem(object)
-                }
-            }
-        }
-        Menu {
-            title: "排序操作"
-            MenuItem {
-                text: "置顶"
-                onTriggered: root.presetStore.moveToTop(String(root.contextRow.url || ""))
-            }
-            MenuItem {
-                text: "上移一位"
-                onTriggered: root.presetStore.moveStep(String(root.contextRow.url || ""), -1)
-            }
-            MenuItem {
-                text: "下移一位"
-                onTriggered: root.presetStore.moveStep(String(root.contextRow.url || ""), 1)
-            }
-        }
-        MenuItem {
-            text: "复制链接"
-            onTriggered: {
-                root.copyTextProvider(String(root.contextRow.url || ""))
-                root.statusMessage("已复制预设链接")
-            }
-        }
-        MenuItem {
-            text: "删除"
-            onTriggered: {
-                root.presetStore.remove(String(root.contextRow.url || ""))
-                root.statusMessage("已删除预设链接")
-            }
-        }
-    }
-
-    // 分组右键菜单（含二级子菜单）
-    Menu {
-        id: groupContextMenu
-
-        MenuItem {
-            text: "向此分组添加链接"
-            onTriggered: root.openAddLinkDialog(String(root.contextRow.id || ""))
-        }
-        MenuItem {
-            text: "重命名分组"
-            onTriggered: root.openRenameGroupDialog(root.contextRow)
-        }
-        MenuItem {
-            text: root.contextRow.expanded ? "折叠分组" : "展开分组"
-            onTriggered: root.presetStore.toggle(String(root.contextRow.id || ""))
-        }
-        Menu {
-            title: "分组排序"
-            MenuItem {
-                text: "上移分组"
-                onTriggered: root.presetStore.moveStep(String(root.contextRow.id || ""), -1)
-            }
-            MenuItem {
-                text: "下移分组"
-                onTriggered: root.presetStore.moveStep(String(root.contextRow.id || ""), 1)
-            }
-        }
-        MenuItem {
-            text: "删除分组（保留组内链接）"
-            onTriggered: {
-                root.presetStore.remove(String(root.contextRow.id || ""))
-                root.statusMessage("已删除分组，组内链接已保留到顶层")
-            }
+    // SP 公共圆角右键菜单（含二级子菜单）
+    AppContextMenu {
+        id: contextMenu
+        onActionTriggered: function(action) {
+            root.handleContextAction(action)
         }
     }
 
