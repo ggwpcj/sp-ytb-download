@@ -1,0 +1,39 @@
+启用: true
+插件ID: sp-ytb-download-v1
+插件名称: sp-YTB下载
+插件版本: '1.24'
+最低SP版本: '3.1'
+插件API版本: 24
+后端入口: worker/main.py
+执行程序:
+  windows:
+  - bin/yt-dlp.exe
+  - bin/qjs.exe
+  - bin/ffmpeg.exe
+  linux:
+  - bin/yt-dlp
+  - bin/qjs
+  - bin/ffmpeg
+界面:
+  首选宽度: 600
+  首选高度: 500
+  最小宽度: 480
+  最小高度: 260
+插件菜单:
+  名称: sp-YTB下载
+  启用: true
+  显示: true
+  调用: open_ytb_download
+  子级: []
+  局部热键: []
+  全局热键: []
+配置文件:
+- sp-YTB下载-新.json
+识别拖放:
+- 扩展名: .suffix
+  启用: false
+  调用: sp_YTB下载_识别拖放_suffix
+识别命令:
+- 命令: run
+  启用: false
+  调用: sp_YTB下载_识别命令_run

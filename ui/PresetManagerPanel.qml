@@ -1,0 +1,632 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import SP.Plugin 1.0
+import "ChannelPresetData.js" as ChannelInput
+
+Item {
+    id: root
+    objectName: "ytbPresetManagerPanel"
+
+    required property var presetStore
+    property var clipboardTextProvider: function() { return "" }
+    property var copyTextProvider: function(text) { return false }
+
+    property string searchQuery: ""
+    property var contextRow: ({})
+
+    signal parsePresetRequested(string url)
+    signal statusMessage(string message)
+
+    function linkKindLabel(url) {
+        const text = String(url || "")
+        if (/[?&]list=/.test(text))
+            return "清单"
+        if (ChannelInput.canonicalUrl([text]).length > 0)
+            return "频道"
+        return "视频"
+    }
+
+    readonly property var displayRows: {
+        const q = String(root.searchQuery || "").trim().toLowerCase()
+        if (!q)
+            return root.presetStore ? root.presetStore.rows : []
+        const entries = root.presetStore ? (root.presetStore.entries || []) : []
+        const result = []
+        for (const entry of entries) {
+            if (entry.kind === "group") {
+                const groupName = String(entry.name || "").toLowerCase()
+                const children = entries.filter(item => item.parent === entry.id)
+                const matchedChildren = children.filter(item =>
+                    String(item.alias || "").toLowerCase().indexOf(q) >= 0
+                    || String(item.url || "").toLowerCase().indexOf(q) >= 0
+                )
+                if (groupName.indexOf(q) >= 0 || matchedChildren.length > 0) {
+                    result.push(root.presetStore.row(entry, 0))
+                    const list = groupName.indexOf(q) >= 0 ? children : matchedChildren
+                    for (const child of list)
+                        result.push(root.presetStore.row(child, 1))
+                }
+            } else if (!entry.parent) {
+                const alias = String(entry.alias || "").toLowerCase()
+                const url = String(entry.url || "").toLowerCase()
+                if (alias.indexOf(q) >= 0 || url.indexOf(q) >= 0)
+                    result.push(root.presetStore.row(entry, 0))
+            }
+        }
+        return result
+    }
+
+    function openAddLinkDialog(targetGroupId) {
+        addLinkDialog.targetGroupId = String(targetGroupId || "")
+        addLinkUrlField.text = ""
+        addLinkAliasField.text = ""
+        addLinkDialog.open()
+    }
+
+    function openRenameLinkDialog(row) {
+        renameLinkDialog.targetUrl = String(row.url || "")
+        renameLinkField.text = String(row.alias || "")
+        renameLinkDialog.open()
+    }
+
+    function openEditLinkDialog(row) {
+        editLinkDialog.oldUrl = String(row.url || "")
+        editLinkUrlField.text = String(row.url || "")
+        editLinkAliasField.text = String(row.alias || "")
+        editLinkDialog.open()
+    }
+
+    function openRenameGroupDialog(row) {
+        renameGroupDialog.targetGroupId = String(row.id || "")
+        renameGroupField.text = String(row.name || "")
+        renameGroupDialog.open()
+    }
+
+    Column {
+        anchors.fill: parent
+        spacing: PluginTheme.dp(8)
+
+        // 顶部操作栏
+        Row {
+            id: presetToolbar
+            width: parent.width
+            height: PluginTheme.controlHeight
+            spacing: PluginTheme.dp(6)
+
+            AppTextField {
+                id: searchField
+                objectName: "ytbPresetSearchField"
+                width: Math.max(0, parent.width - addLinkBtn.width - addGroupBtn.width
+                                - expandAllBtn.width - collapseAllBtn.width - parent.spacing * 4)
+                height: parent.height
+                placeholderText: "搜索预设名称、分组或链接..."
+                floatingPlaceholder: false
+                onTextChanged: root.searchQuery = text
+            }
+
+            AppButton {
+                id: addLinkBtn
+                objectName: "ytbPresetAddLinkBtn"
+                height: parent.height
+                text: "+ 添加链接"
+                primary: true
+                horizontalPadding: PluginTheme.dp(8)
+                onClicked: root.openAddLinkDialog("")
+            }
+
+            AppButton {
+                id: addGroupBtn
+                objectName: "ytbPresetAddGroupBtn"
+                height: parent.height
+                text: "+ 新建分组"
+                outlineGhost: true
+                horizontalPadding: PluginTheme.dp(8)
+                onClicked: {
+                    newGroupField.text = ""
+                    newGroupDialog.open()
+                }
+            }
+
+            AppButton {
+                id: expandAllBtn
+                height: parent.height
+                text: "展开"
+                outlineGhost: true
+                horizontalPadding: PluginTheme.dp(6)
+                onClicked: root.presetStore.expandAll(true)
+            }
+
+            AppButton {
+                id: collapseAllBtn
+                height: parent.height
+                text: "折叠"
+                outlineGhost: true
+                horizontalPadding: PluginTheme.dp(6)
+                onClicked: root.presetStore.expandAll(false)
+            }
+        }
+
+        // 列表容器
+        Rectangle {
+            width: parent.width
+            height: Math.max(0, parent.height - presetToolbar.height - parent.spacing)
+            color: PluginTheme.surface
+            border.color: PluginTheme.border
+            border.width: PluginTheme.physicalPixel
+            radius: PluginTheme.dp(4)
+
+            ListView {
+                id: presetListView
+                objectName: "ytbPresetListView"
+                anchors.fill: parent
+                anchors.margins: PluginTheme.dp(4)
+                model: root.displayRows
+                spacing: PluginTheme.dp(4)
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+
+                ScrollBar.vertical: AppScrollBar {
+                    policy: presetListView.contentHeight > presetListView.height
+                            ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
+                }
+
+                delegate: Rectangle {
+                    id: presetRowCard
+                    required property var modelData
+                    readonly property bool isGroup: String(modelData.kind || "link") === "group"
+                    readonly property int depth: Number(modelData.depth || 0)
+
+                    width: Math.max(0, presetListView.width - PluginTheme.dp(8))
+                    height: isGroup ? PluginTheme.controlHeight + PluginTheme.dp(4)
+                                    : PluginTheme.dp(46)
+                    radius: PluginTheme.dp(4)
+                    color: rowMouse.containsMouse ? PluginTheme.field : PluginTheme.surface
+                    border.color: isGroup ? PluginTheme.border : "transparent"
+                    border.width: PluginTheme.physicalPixel
+
+                    MouseArea {
+                        id: rowMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: function(mouse) {
+                            if (mouse.button === Qt.RightButton) {
+                                root.contextRow = presetRowCard.modelData
+                                if (presetRowCard.isGroup)
+                                    groupContextMenu.popup()
+                                else
+                                    linkContextMenu.popup()
+                                return
+                            }
+                            if (presetRowCard.isGroup) {
+                                root.presetStore.toggle(String(presetRowCard.modelData.id || ""))
+                            }
+                        }
+                        onDoubleClicked: function(mouse) {
+                            if (mouse.button === Qt.LeftButton && !presetRowCard.isGroup) {
+                                root.parsePresetRequested(String(presetRowCard.modelData.url || ""))
+                            }
+                        }
+                    }
+
+                    // 分组行内容
+                    Row {
+                        visible: presetRowCard.isGroup
+                        anchors.fill: parent
+                        anchors.leftMargin: PluginTheme.dp(8)
+                        anchors.rightMargin: PluginTheme.dp(8)
+                        spacing: PluginTheme.dp(8)
+
+                        Text {
+                            height: parent.height
+                            text: presetRowCard.modelData.expanded ? "▼" : "▶"
+                            color: PluginTheme.mutedText
+                            font.pixelSize: Math.max(10, PluginTheme.controlFontSize - 2)
+                            verticalAlignment: Text.AlignVCenter
+                        }
+
+                        Text {
+                            width: Math.max(0, parent.width - groupCountText.width - PluginTheme.dp(32))
+                            height: parent.height
+                            text: String(presetRowCard.modelData.name || "未命名分组")
+                            color: PluginTheme.text
+                            font.family: PluginTheme.fontFamily
+                            font.pixelSize: PluginTheme.controlFontSize
+                            font.bold: true
+                            verticalAlignment: Text.AlignVCenter
+                            elide: Text.ElideRight
+                        }
+
+                        Text {
+                            id: groupCountText
+                            height: parent.height
+                            text: "(" + Number(presetRowCard.modelData.childCount || 0) + ")"
+                            color: PluginTheme.mutedText
+                            font.family: PluginTheme.fontFamily
+                            font.pixelSize: Math.max(11, PluginTheme.controlFontSize - 1)
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
+
+                    // 链接行内容
+                    Row {
+                        visible: !presetRowCard.isGroup
+                        anchors.fill: parent
+                        anchors.leftMargin: PluginTheme.dp(presetRowCard.depth > 0 ? 24 : 8)
+                        anchors.rightMargin: PluginTheme.dp(8)
+                        spacing: PluginTheme.dp(8)
+
+                        Rectangle {
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: PluginTheme.dp(34)
+                            height: PluginTheme.dp(20)
+                            radius: PluginTheme.dp(3)
+                            color: PluginTheme.field
+                            border.color: PluginTheme.border
+                            border.width: PluginTheme.physicalPixel
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: root.linkKindLabel(presetRowCard.modelData.url)
+                                color: PluginTheme.mutedText
+                                font.family: PluginTheme.fontFamily
+                                font.pixelSize: Math.max(10, PluginTheme.controlFontSize - 2)
+                            }
+                        }
+
+                        Column {
+                            width: Math.max(0, parent.width - parseNowBtn.width - PluginTheme.dp(50))
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: PluginTheme.dp(2)
+
+                            Text {
+                                width: parent.width
+                                text: String(presetRowCard.modelData.alias || presetRowCard.modelData.url || "")
+                                color: PluginTheme.text
+                                font.family: PluginTheme.fontFamily
+                                font.pixelSize: PluginTheme.controlFontSize
+                                font.bold: String(presetRowCard.modelData.alias || "").length > 0
+                                elide: Text.ElideRight
+                            }
+
+                            Text {
+                                visible: String(presetRowCard.modelData.alias || "").length > 0
+                                width: parent.width
+                                text: String(presetRowCard.modelData.url || "")
+                                color: PluginTheme.mutedText
+                                font.family: PluginTheme.fontFamily
+                                font.pixelSize: Math.max(10, PluginTheme.controlFontSize - 2)
+                                elide: Text.ElideMiddle
+                            }
+                        }
+
+                        AppButton {
+                            id: parseNowBtn
+                            anchors.verticalCenter: parent.verticalCenter
+                            height: PluginTheme.controlHeight - PluginTheme.dp(4)
+                            text: "解析"
+                            outlineGhost: true
+                            horizontalPadding: PluginTheme.dp(8)
+                            onClicked: root.parsePresetRequested(String(presetRowCard.modelData.url || ""))
+                        }
+                    }
+                }
+            }
+
+            // 空状态提示
+            Text {
+                visible: presetListView.count === 0
+                anchors.centerIn: parent
+                text: root.searchQuery.length > 0
+                      ? "没有匹配的预设条目"
+                      : "暂无预设链接\n可在「频道列表」点击“收藏”，或点击上方“+ 添加链接”"
+                horizontalAlignment: Text.AlignHCenter
+                color: PluginTheme.mutedText
+                font.family: PluginTheme.fontFamily
+                font.pixelSize: PluginTheme.controlFontSize
+            }
+        }
+    }
+
+    // 链接右键菜单（含二级子菜单）
+    Menu {
+        id: linkContextMenu
+
+        MenuItem {
+            text: "立即解析"
+            onTriggered: root.parsePresetRequested(String(root.contextRow.url || ""))
+        }
+        MenuItem {
+            text: "重命名 / 设置别名"
+            onTriggered: root.openRenameLinkDialog(root.contextRow)
+        }
+        MenuItem {
+            text: "修改 / 编辑链接"
+            onTriggered: root.openEditLinkDialog(root.contextRow)
+        }
+        Menu {
+            id: moveGroupSubmenu
+            title: "移动到分组"
+
+            MenuItem {
+                text: "移出分组（放到顶层）"
+                enabled: String(root.contextRow.parent || "").length > 0
+                onTriggered: root.presetStore.moveToGroup(String(root.contextRow.url || ""), "")
+            }
+
+            Instantiator {
+                model: root.presetStore ? root.presetStore.groups : []
+                delegate: MenuItem {
+                    required property var modelData
+                    text: String(modelData.name || "未命名分组")
+                    enabled: String(root.contextRow.parent || "") !== String(modelData.id || "")
+                    onTriggered: root.presetStore.moveToGroup(String(root.contextRow.url || ""), String(modelData.id || ""))
+                }
+                onObjectAdded: function(index, object) {
+                    moveGroupSubmenu.insertItem(index + 1, object)
+                }
+                onObjectRemoved: function(index, object) {
+                    moveGroupSubmenu.removeItem(object)
+                }
+            }
+        }
+        Menu {
+            title: "排序操作"
+            MenuItem {
+                text: "置顶"
+                onTriggered: root.presetStore.moveToTop(String(root.contextRow.url || ""))
+            }
+            MenuItem {
+                text: "上移一位"
+                onTriggered: root.presetStore.moveStep(String(root.contextRow.url || ""), -1)
+            }
+            MenuItem {
+                text: "下移一位"
+                onTriggered: root.presetStore.moveStep(String(root.contextRow.url || ""), 1)
+            }
+        }
+        MenuItem {
+            text: "复制链接"
+            onTriggered: {
+                root.copyTextProvider(String(root.contextRow.url || ""))
+                root.statusMessage("已复制预设链接")
+            }
+        }
+        MenuItem {
+            text: "删除"
+            onTriggered: {
+                root.presetStore.remove(String(root.contextRow.url || ""))
+                root.statusMessage("已删除预设链接")
+            }
+        }
+    }
+
+    // 分组右键菜单（含二级子菜单）
+    Menu {
+        id: groupContextMenu
+
+        MenuItem {
+            text: "向此分组添加链接"
+            onTriggered: root.openAddLinkDialog(String(root.contextRow.id || ""))
+        }
+        MenuItem {
+            text: "重命名分组"
+            onTriggered: root.openRenameGroupDialog(root.contextRow)
+        }
+        MenuItem {
+            text: root.contextRow.expanded ? "折叠分组" : "展开分组"
+            onTriggered: root.presetStore.toggle(String(root.contextRow.id || ""))
+        }
+        Menu {
+            title: "分组排序"
+            MenuItem {
+                text: "上移分组"
+                onTriggered: root.presetStore.moveStep(String(root.contextRow.id || ""), -1)
+            }
+            MenuItem {
+                text: "下移分组"
+                onTriggered: root.presetStore.moveStep(String(root.contextRow.id || ""), 1)
+            }
+        }
+        MenuItem {
+            text: "删除分组（保留组内链接）"
+            onTriggered: {
+                root.presetStore.remove(String(root.contextRow.id || ""))
+                root.statusMessage("已删除分组，组内链接已保留到顶层")
+            }
+        }
+    }
+
+    // 弹窗：添加链接
+    Dialog {
+        id: addLinkDialog
+        property string targetGroupId: ""
+        title: "添加预设链接"
+        modal: true
+        anchors.centerIn: parent
+        width: Math.min(parent.width - PluginTheme.dp(24), PluginTheme.dp(420))
+        standardButtons: Dialog.Ok | Dialog.Cancel
+
+        onAccepted: {
+            const raw = String(addLinkUrlField.text || "").trim()
+            const alias = String(addLinkAliasField.text || "").trim()
+            const groupIdx = addLinkGroupSelect.currentIndex
+            const groups = root.presetStore ? root.presetStore.groups : []
+            const groupId = groupIdx > 0 && groups[groupIdx - 1] ? String(groups[groupIdx - 1].id || "") : ""
+            const single = ChannelInput.favoriteUrl([raw])
+            if (single) {
+                if (root.presetStore.add(single, alias, groupId))
+                    root.statusMessage("已添加预设并持久化保存")
+                else
+                    root.statusMessage("该链接已存在或超出预设上限")
+            } else {
+                const res = root.presetStore.addFromText(raw, groupId, alias)
+                if (res.added > 0)
+                    root.statusMessage("已添加 " + res.added + " 条预设链接")
+                else
+                    root.statusMessage("未识别到有效 YouTube 链接或链接已存在")
+            }
+        }
+
+        Column {
+            width: parent.width
+            spacing: PluginTheme.dp(8)
+
+            Row {
+                width: parent.width
+                spacing: PluginTheme.dp(6)
+
+                AppTextField {
+                    id: addLinkUrlField
+                    width: Math.max(0, parent.width - pasteClipBtn.width - parent.spacing)
+                    placeholderText: "输入频道、播放清单或视频链接（支持多条）"
+                    floatingPlaceholder: false
+                }
+
+                AppButton {
+                    id: pasteClipBtn
+                    text: "粘贴"
+                    outlineGhost: true
+                    onClicked: {
+                        const clip = String(root.clipboardTextProvider() || "").trim()
+                        if (clip)
+                            addLinkUrlField.text = clip
+                    }
+                }
+            }
+
+            AppTextField {
+                id: addLinkAliasField
+                width: parent.width
+                placeholderText: "别名/名称（可选，留空则显示链接）"
+                floatingPlaceholder: false
+            }
+
+            AppFormRow {
+                width: parent.width
+                height: PluginTheme.controlHeight
+                label: "所属分组"
+                labelWidth: PluginTheme.dp(68)
+
+                AppSelect {
+                    id: addLinkGroupSelect
+                    anchors.fill: parent
+                    textRole: "label"
+                    model: {
+                        const opts = [{"label": "顶层（不分组）", "id": ""}]
+                        const groups = root.presetStore ? root.presetStore.groups : []
+                        for (const g of groups)
+                            opts.push({"label": String(g.name || "未命名分组"), "id": String(g.id || "")})
+                        return opts
+                    }
+                    currentIndex: {
+                        if (!addLinkDialog.targetGroupId)
+                            return 0
+                        const groups = root.presetStore ? root.presetStore.groups : []
+                        const idx = groups.findIndex(g => String(g.id || "") === addLinkDialog.targetGroupId)
+                        return idx >= 0 ? idx + 1 : 0
+                    }
+                }
+            }
+        }
+    }
+
+    // 弹窗：新建分组
+    Dialog {
+        id: newGroupDialog
+        title: "新建分组"
+        modal: true
+        anchors.centerIn: parent
+        width: Math.min(parent.width - PluginTheme.dp(24), PluginTheme.dp(340))
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        onAccepted: {
+            if (root.presetStore.addGroup(newGroupField.text))
+                root.statusMessage("已创建分组")
+            else
+                root.statusMessage("分组名称无效或已达上限")
+        }
+        AppTextField {
+            id: newGroupField
+            width: parent.width
+            placeholderText: "请输入分组名称"
+            floatingPlaceholder: false
+        }
+    }
+
+    // 弹窗：重命名分组
+    Dialog {
+        id: renameGroupDialog
+        property string targetGroupId: ""
+        title: "重命名分组"
+        modal: true
+        anchors.centerIn: parent
+        width: Math.min(parent.width - PluginTheme.dp(24), PluginTheme.dp(340))
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        onAccepted: {
+            if (root.presetStore.renameGroup(renameGroupDialog.targetGroupId, renameGroupField.text))
+                root.statusMessage("分组已重命名")
+        }
+        AppTextField {
+            id: renameGroupField
+            width: parent.width
+            placeholderText: "请输入新的分组名称"
+            floatingPlaceholder: false
+        }
+    }
+
+    // 弹窗：重命名链接别名
+    Dialog {
+        id: renameLinkDialog
+        property string targetUrl: ""
+        title: "重命名 / 设置别名"
+        modal: true
+        anchors.centerIn: parent
+        width: Math.min(parent.width - PluginTheme.dp(24), PluginTheme.dp(360))
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        onAccepted: {
+            if (root.presetStore.setAlias(renameLinkDialog.targetUrl, renameLinkField.text))
+                root.statusMessage("已更新预设名称")
+        }
+        AppTextField {
+            id: renameLinkField
+            width: parent.width
+            placeholderText: "请输入别名（留空则显示原链接）"
+            floatingPlaceholder: false
+        }
+    }
+
+    // 弹窗：编辑链接
+    Dialog {
+        id: editLinkDialog
+        property string oldUrl: ""
+        title: "修改 / 编辑链接"
+        modal: true
+        anchors.centerIn: parent
+        width: Math.min(parent.width - PluginTheme.dp(24), PluginTheme.dp(400))
+        standardButtons: Dialog.Ok | Dialog.Cancel
+        onAccepted: {
+            if (root.presetStore.editLink(editLinkDialog.oldUrl, editLinkUrlField.text, editLinkAliasField.text))
+                root.statusMessage("已更新预设链接")
+            else
+                root.statusMessage("链接格式无效或与已有预设重复")
+        }
+        Column {
+            width: parent.width
+            spacing: PluginTheme.dp(8)
+            AppTextField {
+                id: editLinkUrlField
+                width: parent.width
+                placeholderText: "YouTube 频道、播放清单或视频链接"
+                floatingPlaceholder: false
+            }
+            AppTextField {
+                id: editLinkAliasField
+                width: parent.width
+                placeholderText: "别名/名称（可选）"
+                floatingPlaceholder: false
+            }
+        }
+    }
+}
