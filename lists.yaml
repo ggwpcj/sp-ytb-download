@@ -1,9 +1,9 @@
 - name: sp-YTB下载
   id: sp-ytb-download-v1
-  version: '1.24'
+  version: '1.25'
   api_version: 24
   minimum_sp_version: '3.1'
-  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.24/sp-sp-ytb-download-v1-v1.24.pkg
-  sha256: 3a5951f8243013de6432b3e7cd7c79108caa4c21f170efc6ee384f2e73c6598f
+  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.25/sp-sp-ytb-download-v1-v1.25.pkg
+  sha256: d27bff1fcf3ec05d713921263da0d8945bfc33d4342b979479a2665a5e759091
   author: ggwpcj
   introduction: 四标签页侧栏重构（频道列表/预设管理/下载队列/设置），支持收藏与分组管理、完整下载队列、在线与本地双引擎解析及按需FFmpeg混流

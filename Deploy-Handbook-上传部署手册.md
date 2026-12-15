@@ -9,15 +9,15 @@
 ## 〇、本次发布前快照（每轮复制一份填写）
 
 ```text
-发布轮次  : v1.24 首轮发布（四标签页侧栏重构 + 独立仓库上线） ✅ 2026-12 已完成
+发布轮次  : v1.25 升版发布（四标签页侧栏重构 + 独立仓库上线） ✅ 2026-12 已完成
 插件名称  : sp-YTB下载（sp-ytb-download-v1）
-版本      : 1.24（最低SP版本 3.1 / 插件API版本 24）
-包名      : sp-sp-ytb-download-v1-v1.24.pkg
-sha256    : 3a5951f8243013de6432b3e7cd7c79108caa4c21f170efc6ee384f2e73c6598f ✅
-打包输出  : C:\SPytb-buildw\pkg-v1.24-r2（API 24 打包器，5项校验全过）
-ReleaseTag: v1.24
-Release ID: 483195095
-asset ID  : 885027202 ✅ HASH_MATCH=True
+版本      : 1.25（最低SP版本 3.1 / 插件API版本 24）
+包名      : sp-sp-ytb-download-v1-v1.25.pkg
+sha256    : d27bff1fcf3ec05d713921263da0d8945bfc33d4342b979479a2665a5e759091 ✅
+打包输出  : C:\SPytb-buildw\pkg-v1.25-r1（API 24 打包器，5项校验全过）
+ReleaseTag: v1.25
+Release ID: 483220755
+asset ID  : 885108146 ✅ HASH_MATCH=True
 独立仓库  : https://github.com/ggwpcj/sp-ytb-download
 ```
 
