@@ -32,10 +32,11 @@ Item {
     signal playlistFinished(string taskId, var inputs, string message)
     signal channelFinished(string taskId, var result, string message)
 
-    function beginPlaylist(taskId, input, route, channel) {
+    function beginPlaylist(taskId, input, route, channel, maxItems) {
         const next = root.queue.slice()
         next.push({"id": taskId, "input": input, "route": route,
-                   "purpose": channel ? "channel" : "playlist"})
+                   "purpose": channel ? "channel" : "playlist",
+                   "maxItems": Math.max(0, Number(maxItems || 0))})
         root.queue = next
         root.statusChanged(taskId, channel ? "正在准备获取频道视频" : "正在准备获取播放清单")
         root.pump()
@@ -117,7 +118,8 @@ Item {
             root.callBackend(root.current.purpose === "channel" ? "channel_request"
                              : root.current.purpose === "playlist"
                              ? "playlist_request" : "local_resolve_request", {"input": root.current.input,
-                "route": root.current.route, "platform": root.platform})
+                "route": root.current.route, "platform": root.platform,
+                "maxItems": Math.max(0, Number(root.current.maxItems || 0))})
             return
         }
         if (!root.approved) {
@@ -379,7 +381,8 @@ Item {
                 }
                 root.current.channelLabel = value.label
                 root.callBackend("channel_request", {input: root.current.input, route: root.current.route,
-                    platform: root.platform, uploadsId: value.uploadsId})
+                    platform: root.platform, uploadsId: value.uploadsId,
+                    maxItems: Math.max(0, Number(root.current.maxItems || 0))})
             } else if (operation === "normalize_local_resolve" || operation === "normalize_channel") {
                 if (operation === "normalize_channel" && root.current.channelLabel)
                     value.label = root.current.channelLabel

@@ -1,9 +1,9 @@
 - name: sp-YTB下载
   id: sp-ytb-download-v1
-  version: '1.28'
+  version: '1.29'
   api_version: 24
   minimum_sp_version: '3.1'
-  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.28/sp-sp-ytb-download-v1-v1.28.pkg
-  sha256: 12e38443c1cfade13d1cae2c67d686db4771085303c77424f752a98631af4f50
+  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.29/sp-sp-ytb-download-v1-v1.29.pkg
+  sha256: b4894670f9209fc17fb4e871551b5b2d5af2f9e852b185d680921a97ef76b1c9
   author: ggwpcj
-  introduction: 预设管理全部弹窗（添加链接/新建分组/重命名/编辑）统一改为圆角主题窗口与圆角确定取消按钮
+  introduction: 设置页新增频道单次获取上限（默认最新30个）与按最近N天内未下载视频筛选，节省流量并自动跳过已下载视频

@@ -15,7 +15,29 @@ Item {
     property int maxConcurrentDownloads: 3
     property int unifiedQualityHeight: 0
     property var unifiedQualityOptions: []
+    property int channelMaxVideos: 30
+    property int channelRecentDays: 0
+    property int downloadedRecordCount: 0
     property bool routeSwitchLocked: false
+
+    readonly property var channelLimitOptions: [
+        {"label": "最新 10 个", "value": 10},
+        {"label": "最新 20 个", "value": 20},
+        {"label": "最新 30 个（默认，省流量）", "value": 30},
+        {"label": "最新 50 个", "value": 50},
+        {"label": "最新 100 个", "value": 100},
+        {"label": "最新 200 个", "value": 200},
+        {"label": "全部（不限制）", "value": 0}
+    ]
+
+    readonly property var channelDaysOptions: [
+        {"label": "不限制（显示全部）", "value": 0},
+        {"label": "最近 1 天内未下载", "value": 1},
+        {"label": "最近 3 天内未下载", "value": 3},
+        {"label": "最近 7 天内未下载", "value": 7},
+        {"label": "最近 14 天内未下载", "value": 14},
+        {"label": "最近 30 天内未下载", "value": 30}
+    ]
 
     readonly property var concurrencyOptions: [
         {"label": "1 个并发", "value": 1},
@@ -33,6 +55,18 @@ Item {
     signal copyDirectoryRequested()
     signal concurrencyChanged(int count)
     signal defaultQualityChanged(int height)
+    signal channelMaxVideosChanged(int limit)
+    signal channelRecentDaysChanged(int days)
+    signal clearDownloadedHistoryRequested()
+
+    function optionIndexByValue(options, val, fallbackIndex) {
+        const target = Number(val)
+        for (let i = 0; i < options.length; ++i) {
+            if (Number(options[i].value) === target)
+                return i
+        }
+        return fallbackIndex
+    }
 
     function routeIndex(value) {
         const target = String(value || "second")
@@ -263,6 +297,86 @@ Item {
                 }
             }
 
+            // 3.5 频道获取与未下载筛选设置
+            Rectangle {
+                width: parent.width
+                height: channelCtrlCol.implicitHeight + PluginTheme.dp(20)
+                color: PluginTheme.surface
+                border.color: PluginTheme.border
+                border.width: PluginTheme.physicalPixel
+                radius: PluginTheme.dp(4)
+
+                Column {
+                    id: channelCtrlCol
+                    anchors { left: parent.left; right: parent.right; top: parent.top; margins: PluginTheme.dp(10) }
+                    spacing: PluginTheme.dp(8)
+
+                    Text {
+                        text: "频道获取与未下载筛选"
+                        color: PluginTheme.text
+                        font.family: PluginTheme.fontFamily
+                        font.pixelSize: PluginTheme.controlFontSize + 1
+                        font.bold: true
+                    }
+
+                    AppFormRow {
+                        width: parent.width
+                        height: PluginTheme.controlHeight
+                        label: "单次获取上限"
+                        labelWidth: PluginTheme.dp(96)
+
+                        AppSelect {
+                            id: channelLimitSelect
+                            objectName: "ytbSettingsChannelLimit"
+                            anchors.fill: parent
+                            model: root.channelLimitOptions
+                            textRole: "label"
+                            controlled: true
+                            currentIndex: root.optionIndexByValue(root.channelLimitOptions, root.channelMaxVideos, 2)
+                            onActivated: function(index) {
+                                root.channelMaxVideosChanged(Number(root.channelLimitOptions[index].value))
+                            }
+                        }
+                    }
+
+                    AppFormRow {
+                        width: parent.width
+                        height: PluginTheme.controlHeight
+                        label: "未下载天数"
+                        labelWidth: PluginTheme.dp(96)
+
+                        Row {
+                            anchors.fill: parent
+                            spacing: PluginTheme.dp(6)
+
+                            AppSelect {
+                                id: channelDaysSelect
+                                objectName: "ytbSettingsChannelDays"
+                                width: Math.max(0, parent.width - clearHistoryBtn.width - parent.spacing)
+                                height: parent.height
+                                model: root.channelDaysOptions
+                                textRole: "label"
+                                controlled: true
+                                currentIndex: root.optionIndexByValue(root.channelDaysOptions, root.channelRecentDays, 0)
+                                onActivated: function(index) {
+                                    root.channelRecentDaysChanged(Number(root.channelDaysOptions[index].value))
+                                }
+                            }
+
+                            AppButton {
+                                id: clearHistoryBtn
+                                height: parent.height
+                                text: "清空已下载(" + root.downloadedRecordCount + ")"
+                                outlineGhost: true
+                                enabled: root.downloadedRecordCount > 0
+                                horizontalPadding: PluginTheme.dp(8)
+                                onClicked: root.clearDownloadedHistoryRequested()
+                            }
+                        }
+                    }
+                }
+            }
+
             // 4. 插件与本地组件说明
             Rectangle {
                 width: parent.width
@@ -287,7 +401,7 @@ Item {
 
                     Text {
                         width: parent.width
-                        text: "插件版本：v1.28（sp-ytb-download-v1）\n解析策略：优先在线解析，失败时自动回退本地 yt-dlp + QuickJS。\n混流策略：仅分离音视频画质在下载前按需准备 FFmpeg，全部网络请求与断点下载由 SP 宿主托管。"
+                        text: "插件版本：v1.29（sp-ytb-download-v1）\n解析策略：优先在线解析，失败时自动回退本地 yt-dlp + QuickJS。\n混流策略：仅分离音视频画质在下载前按需准备 FFmpeg，全部网络请求与断点下载由 SP 宿主托管。"
                         color: PluginTheme.mutedText
                         font.family: PluginTheme.fontFamily
                         font.pixelSize: Math.max(11, PluginTheme.controlFontSize - 1)

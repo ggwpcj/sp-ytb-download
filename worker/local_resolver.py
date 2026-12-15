@@ -160,6 +160,15 @@ def channel_request(context: Any, params: dict[str, Any]) -> dict[str, Any]:
     target = ("https://www.youtube.com/playlist?list=" + uploads if uploads
               else "https://www.youtube.com" + url.path.rstrip("/"))
     discovery = not match[2] and not uploads
+    max_items = 0
+    if not discovery:
+        try:
+            max_items = max(0, int(params.get("maxItems") or 0))
+        except (TypeError, ValueError):
+            max_items = 0
+    limit_args = ["--playlist-end", "1"] if discovery else (
+        ["--playlist-end", str(max_items)] if max_items > 0 else []
+    )
     return {"discoverUploads": discovery, "process": {
         "program": components[0]["program"], "route": _route(params.get("route")),
         "proxyArgument": "--proxy", "captureOutput": True,
@@ -167,11 +176,23 @@ def channel_request(context: Any, params: dict[str, Any]) -> dict[str, Any]:
         "arguments": ["--ignore-config", "--no-plugin-dirs", "--no-cache-dir",
                       "--no-js-runtimes", "--js-runtimes", "quickjs:" + components[1]["program"],
                       "--no-remote-components", "--flat-playlist", "--no-ignore-errors",
-                       *(["--playlist-end", "1"] if discovery else []),
-                       "--print", '%(.{id,title,playlist_title,playlist_channel_id,playlist_uploader})j',
+                       *limit_args,
+                       "--print", '%(.{id,title,upload_date,timestamp,release_timestamp,playlist_title,playlist_channel_id,playlist_uploader})j',
                       "--socket-timeout", "20", "--retries", "1", "--extractor-retries", "1",
                        "--", target],
     }}
+
+
+def _flat_upload_date(value: dict[str, Any]) -> str:
+    raw = str(value.get("upload_date") or "").strip()
+    if re.fullmatch(r"\d{8}", raw):
+        return raw
+    for key in ("release_timestamp", "timestamp"):
+        ts = value.get(key)
+        if isinstance(ts, (int, float)) and ts > 0:
+            from datetime import datetime, timezone
+            return datetime.fromtimestamp(float(ts), tz=timezone.utc).strftime("%Y%m%d")
+    return ""
 
 
 def normalize_channel(_context: Any, params: dict[str, Any]) -> dict[str, Any]:
@@ -192,7 +213,11 @@ def normalize_channel(_context: Any, params: dict[str, Any]) -> dict[str, Any]:
         title = value.get("title")
         if not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id) or not isinstance(title, str):
             raise ValueError("频道返回了无法识别的视频条目")
-        rows.setdefault(video_id, {"videoId": video_id, "title": title[:500]})
+        entry: dict[str, Any] = {"videoId": video_id, "title": title[:500]}
+        upload_date = _flat_upload_date(value)
+        if upload_date:
+            entry["uploadDate"] = upload_date
+        rows.setdefault(video_id, entry)
         if not label and isinstance(value.get("playlist_title"), str):
             label = value["playlist_title"][:180]
     return {"rows": list(rows.values()), "label": label}

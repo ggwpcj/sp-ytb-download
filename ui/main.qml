@@ -27,6 +27,13 @@ PluginWorkspacePage {
     property int queueRevision: 0
     property int queueBadgeCount: 0
     property int maxConcurrentDownloads: Math.max(1, Number(root.spPlugin.get("maxConcurrentDownloads", 3) || 3))
+    property int channelMaxVideos: {
+        const raw = root.spPlugin.get("channelMaxVideos", 30)
+        return raw === undefined || raw === null ? 30 : Math.max(0, Number(raw))
+    }
+    property int channelRecentDays: Math.max(0, Number(root.spPlugin.get("channelRecentDays", 0) || 0))
+    property var downloadedVideoIds: root.spPlugin.get("downloadedVideoIds", ({})) || ({})
+    readonly property int downloadedRecordCount: Object.keys(root.downloadedVideoIds || ({})).length
     property string saveDirectoryPath: String(root.spPlugin.get("saveDirectory", "") || "")
     readonly property alias taskModelRef: taskModel
 
@@ -333,8 +340,10 @@ PluginWorkspacePage {
             const qualities = root.taskRows(task, "qualityRows")
             if (qualities.length > 0)
                 ++ready
-            if (root.taskFullyCompleted(task))
+            if (root.taskFullyCompleted(task)) {
                 ++completed
+                root.recordVideoDownloaded(task)
+            }
         }
         root.resolvingCount = resolving
         root.channelResolvingCount = channelResolving
@@ -795,6 +804,68 @@ PluginWorkspacePage {
         root.recomputeTaskSummary()
     }
 
+    function extractVideoId(text) {
+        const value = String(text || "").trim()
+        let m = value.match(/[?&]v=([A-Za-z0-9_-]{11})(?:[&#]|$)/)
+        if (m) return m[1]
+        m = value.match(/youtube\.com\/shorts\/([A-Za-z0-9_-]{11})(?:[/?#]|$)/i)
+        if (m) return m[1]
+        m = value.match(/youtu\.be\/([A-Za-z0-9_-]{11})(?:[/?#]|$)/i)
+        if (m) return m[1]
+        return /^[A-Za-z0-9_-]{11}$/.test(value) ? value : ""
+    }
+
+    function recordVideoDownloaded(task) {
+        if (!task)
+            return
+        const info = task.info || ({})
+        const vid = root.extractVideoId(info.id || task.inputText || "")
+        if (!vid || (root.downloadedVideoIds && root.downloadedVideoIds[vid] !== undefined))
+            return
+        const next = Object.assign({}, root.downloadedVideoIds || ({}))
+        next[vid] = Date.now()
+        const keys = Object.keys(next)
+        if (keys.length > 5000) {
+            keys.sort(function(a, b) { return Number(next[a] || 0) - Number(next[b] || 0) })
+            for (let i = 0; i < keys.length - 5000; ++i)
+                delete next[keys[i]]
+        }
+        root.downloadedVideoIds = next
+        root.spPlugin.set("downloadedVideoIds", next)
+    }
+
+    function isWithinRecentDays(uploadDateStr, days) {
+        if (!days || days <= 0)
+            return true
+        const raw = String(uploadDateStr || "").trim()
+        if (!/^\d{8}$/.test(raw))
+            return true
+        const y = Number(raw.slice(0, 4))
+        const m = Number(raw.slice(4, 6)) - 1
+        const d = Number(raw.slice(6, 8))
+        const uploaded = new Date(y, m, d).getTime()
+        const cutoff = Date.now() - days * 86400000
+        return uploaded >= cutoff
+    }
+
+    function filterChannelRows(rows) {
+        let list = Array.isArray(rows) ? rows.slice() : []
+        if (root.channelMaxVideos > 0 && list.length > root.channelMaxVideos)
+            list = list.slice(0, root.channelMaxVideos)
+        if (root.channelRecentDays > 0) {
+            const known = root.downloadedVideoIds || ({})
+            list = list.filter(function(row) {
+                const vid = String((row && row.videoId) || "")
+                if (vid && known[vid] !== undefined)
+                    return false
+                if (row && row.uploadDate && !root.isWithinRecentDays(row.uploadDate, root.channelRecentDays))
+                    return false
+                return true
+            })
+        }
+        return list
+    }
+
     function openChannel(url, refreshPreset) {
         if (root.channelRequestId.length && root.channelRequestUrl === url)
             return
@@ -802,8 +873,11 @@ PluginWorkspacePage {
         root.cancelListRequest("playlist")
         const route = root.selectedToolbarRoute()
         const preset = root.channelPresets.find(row => row.url === url)
-        if (preset && preset.rows && preset.rows.length)
-            root.mergeChannelVideos(preset.rows, route, url)
+        if (preset && preset.rows && preset.rows.length) {
+            const filteredCached = root.filterChannelRows(preset.rows)
+            if (filteredCached.length)
+                root.mergeChannelVideos(filteredCached, route, url)
+        }
         if (!root.spPlugin.checkProxy(route, "获取频道视频")) {
             root.statusText = "所选代理不可用，已保留缓存"
             return
@@ -812,7 +886,7 @@ PluginWorkspacePage {
         root.channelRequestRoute = route
         root.channelPresetRefresh = refreshPreset === true
         root.channelRequestId = "channel-" + (++root.nextPlaylistRequest)
-        localResolver.beginPlaylist(root.channelRequestId, url, route, true)
+        localResolver.beginPlaylist(root.channelRequestId, url, route, true, root.channelMaxVideos)
     }
 
     function finishChannel(result, error) {
@@ -821,15 +895,20 @@ PluginWorkspacePage {
             return
         }
         const url = root.channelRequestUrl
-        const rows = result.rows || []
-        const saved = root.savePresetRows(url, rows, result.label)
+        const allRows = result.rows || []
+        const saved = root.savePresetRows(url, allRows, result.label)
+        const rows = root.filterChannelRows(allRows)
+        if (root.channelRecentDays > 0 && rows.length < allRows.length)
+            root.statusText = "已按最近 " + root.channelRecentDays + " 天内未下载筛选出 " + rows.length + " 个视频"
         if (root.channelPresetRefresh) {
-            root.refreshPresetVideos(rows, root.channelRequestRoute, "channel", url)
+            if (rows.length > 0)
+                root.refreshPresetVideos(rows, root.channelRequestRoute, "channel", url)
             if (!saved)
                 root.statusText = "无法保存频道预设"
         } else {
             const status = root.statusText
-            root.mergeChannelVideos(rows, root.channelRequestRoute, url)
+            if (rows.length > 0)
+                root.mergeChannelVideos(rows, root.channelRequestRoute, url)
             root.statusText = saved ? status : "无法保存频道预设"
         }
     }
@@ -2070,6 +2149,16 @@ PluginWorkspacePage {
             const downloadAfterResolve = task.downloadAfterResolve === true
             const downloadFallbackPending = task.localDownloadFallbackPending === true
             const downloadRefreshPending = task.localDownloadRefreshPending === true
+            if (root.channelRecentDays > 0 && !downloadAfterResolve && !downloadFallbackPending
+                    && !downloadRefreshPending && !task.inQueue
+                    && (task.resolveBatch === "channel" || String(task.listSourceUrl || "").length > 0)) {
+                const resolvedVid = root.extractVideoId((value.info || {}).id || task.inputText || "")
+                const alreadyDownloaded = resolvedVid && root.downloadedVideoIds && root.downloadedVideoIds[resolvedVid] !== undefined
+                if (alreadyDownloaded || !root.isWithinRecentDays((value.info || {}).upload_date, root.channelRecentDays)) {
+                    root.removeTask(taskId)
+                    return
+                }
+            }
             let qualityIndex = downloadFallbackPending
                     ? root.localFallbackQualityIndex(value.qualities || [], task, value.default_quality)
                     : root.unifiedQualityHeight > 0
@@ -2541,6 +2630,9 @@ PluginWorkspacePage {
                 maxConcurrentDownloads: root.maxConcurrentDownloads
                 unifiedQualityHeight: root.unifiedQualityHeight
                 unifiedQualityOptions: root.unifiedQualityOptions
+                channelMaxVideos: root.channelMaxVideos
+                channelRecentDays: root.channelRecentDays
+                downloadedRecordCount: root.downloadedRecordCount
                 routeSwitchLocked: root.batchBusy()
                 onRouteChanged: function(route) {
                     root.routeValue = route
@@ -2569,6 +2661,19 @@ PluginWorkspacePage {
                 onDefaultQualityChanged: function(height) {
                     root.setUnifiedQuality(height)
                     root.spPlugin.set("unifiedQualityHeight", height)
+                }
+                onChannelMaxVideosChanged: function(limit) {
+                    root.channelMaxVideos = Math.max(0, Number(limit || 0))
+                    root.spPlugin.set("channelMaxVideos", root.channelMaxVideos)
+                }
+                onChannelRecentDaysChanged: function(days) {
+                    root.channelRecentDays = Math.max(0, Number(days || 0))
+                    root.spPlugin.set("channelRecentDays", root.channelRecentDays)
+                }
+                onClearDownloadedHistoryRequested: function() {
+                    root.downloadedVideoIds = ({})
+                    root.spPlugin.set("downloadedVideoIds", ({}))
+                    root.statusText = "已清空历史已下载记录"
                 }
             }
         }

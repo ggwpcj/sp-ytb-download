@@ -9,15 +9,15 @@
 ## 〇、本次发布前快照（每轮复制一份填写）
 
 ```text
-发布轮次  : v1.28 修复发布（预设管理全弹窗统一圆角主题窗口） ✅ 2026-12 已完成
+发布轮次  : v1.29 功能发布（频道获取上限默认30个 + 最近N天未下载筛选） ✅ 2026-12 已完成
 插件名称  : sp-YTB下载（sp-ytb-download-v1）
-版本      : 1.28（最低SP版本 3.1 / 插件API版本 24）
-包名      : sp-sp-ytb-download-v1-v1.28.pkg
-sha256    : 12e38443c1cfade13d1cae2c67d686db4771085303c77424f752a98631af4f50 ✅
-打包输出  : C:\SPytb-buildw\pkg-v1.28-r1（API 24 打包器，5项校验全过）
-ReleaseTag: v1.28
-Release ID: 483363160
-asset ID  : 885520220 ✅ HASH_MATCH=True
+版本      : 1.29（最低SP版本 3.1 / 插件API版本 24）
+包名      : sp-sp-ytb-download-v1-v1.29.pkg
+sha256    : b4894670f9209fc17fb4e871551b5b2d5af2f9e852b185d680921a97ef76b1c9 ✅
+打包输出  : C:\SPytb-buildw\pkg-v1.29-r1（API 24 打包器，5项校验全过）
+ReleaseTag: v1.29
+Release ID: 483380755
+asset ID  : 885570889 ✅ HASH_MATCH=True
 独立仓库  : https://github.com/ggwpcj/sp-ytb-download
 ```
 
