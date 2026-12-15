@@ -272,7 +272,7 @@ Item {
                                     : PluginTheme.dp(46)
                     radius: PluginTheme.dp(4)
                     color: (rowMouse.containsMouse || selected) ? PluginTheme.field : PluginTheme.surface
-                    border.color: selected ? PluginTheme.accent : (isGroup ? PluginTheme.border : "transparent")
+                    border.color: selected ? PluginTheme.text : (isGroup ? PluginTheme.border : "transparent")
                     border.width: PluginTheme.physicalPixel
 
                     MouseArea {

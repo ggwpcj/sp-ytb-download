@@ -9,15 +9,15 @@
 ## 〇、本次发布前快照（每轮复制一份填写）
 
 ```text
-发布轮次  : v1.32 彻底修复（根据 SimProxy 诊断日志修复 SettingsPanel 信号重名） ✅ 2026-12 已完成
+发布轮次  : v1.33 修复发布（清理 PluginTheme.accent 未定义 QColor 警告） ✅ 2026-12 已完成
 插件名称  : sp-YTB下载（sp-ytb-download-v1）
-版本      : 1.32（最低SP版本 3.1 / 插件API版本 24）
-包名      : sp-sp-ytb-download-v1-v1.32.pkg
-sha256    : 28a417fa55e2da4b14f91f887e56bdea79a2fcef9beea197c71ff7eab2223f7c ✅
-打包输出  : C:\SPytb-buildw\pkg-v1.32-r1（API 24 打包器，5项校验全过）
-ReleaseTag: v1.32
-Release ID: 483409552
-asset ID  : 885653839 ✅ HASH_MATCH=True
+版本      : 1.33（最低SP版本 3.1 / 插件API版本 24）
+包名      : sp-sp-ytb-download-v1-v1.33.pkg
+sha256    : 259815229b1a978e9b3ac5b86127cb615dc42f21b52867dc0e6ecf65b46a77a4 ✅
+打包输出  : C:\SPytb-buildw\pkg-v1.33-r1（API 24 打包器，5项校验全过）
+ReleaseTag: v1.33
+Release ID: 483426901
+asset ID  : 885706338 ✅ HASH_MATCH=True
 独立仓库  : https://github.com/ggwpcj/sp-ytb-download
 ```
 

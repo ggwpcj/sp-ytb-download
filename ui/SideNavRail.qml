@@ -55,7 +55,7 @@ Rectangle {
                     anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: PluginTheme.dp(4) }
                     width: PluginTheme.dp(3)
                     radius: width / 2
-                    color: PluginTheme.accent
+                    color: PluginTheme.text
                 }
 
                 Row {

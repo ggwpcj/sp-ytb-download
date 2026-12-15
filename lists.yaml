@@ -1,9 +1,9 @@
 - name: sp-YTB下载
   id: sp-ytb-download-v1
-  version: '1.32'
+  version: '1.33'
   api_version: 24
   minimum_sp_version: '3.1'
-  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.32/sp-sp-ytb-download-v1-v1.32.pkg
-  sha256: 28a417fa55e2da4b14f91f887e56bdea79a2fcef9beea197c71ff7eab2223f7c
+  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.33/sp-sp-ytb-download-v1-v1.33.pkg
+  sha256: 259815229b1a978e9b3ac5b86127cb615dc42f21b52867dc0e6ecf65b46a77a4
   author: ggwpcj
-  introduction: 修复 SettingsPanel 信号名与属性变更信号重名导致的界面加载失败问题
+  introduction: 修复 SideNavRail 与 PresetManagerPanel 中未定义 PluginTheme.accent 导致的 QColor 警告
