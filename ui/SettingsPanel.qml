@@ -55,8 +55,8 @@ Item {
     signal copyDirectoryRequested()
     signal concurrencyChanged(int count)
     signal defaultQualityChanged(int height)
-    signal channelMaxVideosChanged(int limit)
-    signal channelRecentDaysChanged(int days)
+    signal channelMaxVideosSelected(int limit)
+    signal channelRecentDaysSelected(int days)
     signal clearDownloadedHistoryRequested()
 
     function optionIndexByValue(options, val, fallbackIndex) {
@@ -334,7 +334,7 @@ Item {
                             controlled: true
                             currentIndex: root.optionIndexByValue(root.channelLimitOptions, root.channelMaxVideos, 2)
                             onActivated: function(index) {
-                                root.channelMaxVideosChanged(Number(root.channelLimitOptions[index].value))
+                                root.channelMaxVideosSelected(Number(root.channelLimitOptions[index].value))
                             }
                         }
                     }
@@ -359,7 +359,7 @@ Item {
                                 controlled: true
                                 currentIndex: root.optionIndexByValue(root.channelDaysOptions, root.channelRecentDays, 0)
                                 onActivated: function(index) {
-                                    root.channelRecentDaysChanged(Number(root.channelDaysOptions[index].value))
+                                    root.channelRecentDaysSelected(Number(root.channelDaysOptions[index].value))
                                 }
                             }
 
@@ -401,7 +401,7 @@ Item {
 
                     Text {
                         width: parent.width
-                        text: "插件版本：v1.31（sp-ytb-download-v1）\n解析策略：优先在线解析，失败时自动回退本地 yt-dlp + QuickJS。\n混流策略：仅分离音视频画质在下载前按需准备 FFmpeg，全部网络请求与断点下载由 SP 宿主托管。"
+                        text: "插件版本：v1.32（sp-ytb-download-v1）\n解析策略：优先在线解析，失败时自动回退本地 yt-dlp + QuickJS。\n混流策略：仅分离音视频画质在下载前按需准备 FFmpeg，全部网络请求与断点下载由 SP 宿主托管。"
                         color: PluginTheme.mutedText
                         font.family: PluginTheme.fontFamily
                         font.pixelSize: Math.max(11, PluginTheme.controlFontSize - 1)

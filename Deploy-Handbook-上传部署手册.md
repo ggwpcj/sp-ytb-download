@@ -9,15 +9,15 @@
 ## 〇、本次发布前快照（每轮复制一份填写）
 
 ```text
-发布轮次  : v1.31 修复发布（标准圆角 Dialog + 简化属性初始化） ✅ 2026-12 已完成
+发布轮次  : v1.32 彻底修复（根据 SimProxy 诊断日志修复 SettingsPanel 信号重名） ✅ 2026-12 已完成
 插件名称  : sp-YTB下载（sp-ytb-download-v1）
-版本      : 1.31（最低SP版本 3.1 / 插件API版本 24）
-包名      : sp-sp-ytb-download-v1-v1.31.pkg
-sha256    : cf75973096dbad0558c94eb86f5abffc958923fda19fa7636233b31e283875b2 ✅
-打包输出  : C:\SPytb-buildw\pkg-v1.31-r1（API 24 打包器，5项校验全过）
-ReleaseTag: v1.31
-Release ID: 483401385
-asset ID  : 885628380 ✅ HASH_MATCH=True
+版本      : 1.32（最低SP版本 3.1 / 插件API版本 24）
+包名      : sp-sp-ytb-download-v1-v1.32.pkg
+sha256    : 28a417fa55e2da4b14f91f887e56bdea79a2fcef9beea197c71ff7eab2223f7c ✅
+打包输出  : C:\SPytb-buildw\pkg-v1.32-r1（API 24 打包器，5项校验全过）
+ReleaseTag: v1.32
+Release ID: 483409552
+asset ID  : 885653839 ✅ HASH_MATCH=True
 独立仓库  : https://github.com/ggwpcj/sp-ytb-download
 ```
 

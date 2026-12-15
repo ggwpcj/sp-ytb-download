@@ -2659,11 +2659,11 @@ PluginWorkspacePage {
                     root.setUnifiedQuality(height)
                     root.spPlugin.set("unifiedQualityHeight", height)
                 }
-                onChannelMaxVideosChanged: function(limit) {
+                onChannelMaxVideosSelected: function(limit) {
                     root.channelMaxVideos = Math.max(0, Number(limit || 0))
                     root.spPlugin.set("channelMaxVideos", root.channelMaxVideos)
                 }
-                onChannelRecentDaysChanged: function(days) {
+                onChannelRecentDaysSelected: function(days) {
                     root.channelRecentDays = Math.max(0, Number(days || 0))
                     root.spPlugin.set("channelRecentDays", root.channelRecentDays)
                 }

@@ -1,9 +1,9 @@
 - name: sp-YTB下载
   id: sp-ytb-download-v1
-  version: '1.31'
+  version: '1.32'
   api_version: 24
   minimum_sp_version: '3.1'
-  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.31/sp-sp-ytb-download-v1-v1.31.pkg
-  sha256: cf75973096dbad0558c94eb86f5abffc958923fda19fa7636233b31e283875b2
+  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.32/sp-sp-ytb-download-v1-v1.32.pkg
+  sha256: 28a417fa55e2da4b14f91f887e56bdea79a2fcef9beea197c71ff7eab2223f7c
   author: ggwpcj
-  introduction: 恢复标准圆角 Dialog 与简化属性初始化，修复界面加载失败问题
+  introduction: 修复 SettingsPanel 信号名与属性变更信号重名导致的界面加载失败问题
