@@ -16,8 +16,8 @@
 sha256    : 12e38443c1cfade13d1cae2c67d686db4771085303c77424f752a98631af4f50 ✅
 打包输出  : C:\SPytb-buildw\pkg-v1.28-r1（API 24 打包器，5项校验全过）
 ReleaseTag: v1.28
-Release ID: 483373880
-asset ID  : 885576444
+Release ID: 483363160
+asset ID  : 885520220 ✅ HASH_MATCH=True
 独立仓库  : https://github.com/ggwpcj/sp-ytb-download
 ```
 
