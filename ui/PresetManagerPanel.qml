@@ -428,15 +428,78 @@ Item {
         }
     }
 
+    component PresetDialog: Dialog {
+        id: dlg
+        modal: true
+        anchors.centerIn: parent
+        leftPadding: PluginTheme.dp(14)
+        rightPadding: PluginTheme.dp(14)
+        topPadding: PluginTheme.dp(4)
+        bottomPadding: PluginTheme.dp(8)
+
+        Overlay.modal: Rectangle {
+            color: "#66000000"
+        }
+
+        background: Rectangle {
+            color: PluginTheme.surface
+            border.color: PluginTheme.border
+            border.width: PluginTheme.physicalPixel
+            radius: PluginTheme.dp(8)
+        }
+
+        header: Item {
+            implicitHeight: PluginTheme.controlHeight + PluginTheme.dp(14)
+
+            Text {
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    verticalCenter: parent.verticalCenter
+                    leftMargin: PluginTheme.dp(14)
+                    rightMargin: PluginTheme.dp(14)
+                }
+                text: dlg.title
+                color: PluginTheme.text
+                font.family: PluginTheme.fontFamily
+                font.pixelSize: PluginTheme.controlFontSize + 1
+                font.bold: true
+                elide: Text.ElideRight
+            }
+        }
+
+        footer: Item {
+            implicitHeight: PluginTheme.controlHeight + PluginTheme.dp(16)
+
+            Row {
+                anchors {
+                    right: parent.right
+                    verticalCenter: parent.verticalCenter
+                    rightMargin: PluginTheme.dp(14)
+                }
+                spacing: PluginTheme.dp(8)
+
+                AppButton {
+                    text: "取消"
+                    outlineGhost: true
+                    onClicked: dlg.reject()
+                }
+
+                AppButton {
+                    text: "确定"
+                    primary: true
+                    onClicked: dlg.accept()
+                }
+            }
+        }
+    }
+
     // 弹窗：添加链接
-    Dialog {
+    PresetDialog {
         id: addLinkDialog
         property string targetGroupId: ""
         title: "添加预设链接"
-        modal: true
-        anchors.centerIn: parent
         width: Math.min(parent.width - PluginTheme.dp(24), PluginTheme.dp(420))
-        standardButtons: Dialog.Ok | Dialog.Cancel
 
         onAccepted: {
             const raw = String(addLinkUrlField.text || "").trim()
@@ -523,13 +586,10 @@ Item {
     }
 
     // 弹窗：新建分组
-    Dialog {
+    PresetDialog {
         id: newGroupDialog
         title: "新建分组"
-        modal: true
-        anchors.centerIn: parent
         width: Math.min(parent.width - PluginTheme.dp(24), PluginTheme.dp(340))
-        standardButtons: Dialog.Ok | Dialog.Cancel
         onAccepted: {
             if (root.presetStore.addGroup(newGroupField.text))
                 root.statusMessage("已创建分组")
@@ -545,14 +605,11 @@ Item {
     }
 
     // 弹窗：重命名分组
-    Dialog {
+    PresetDialog {
         id: renameGroupDialog
         property string targetGroupId: ""
         title: "重命名分组"
-        modal: true
-        anchors.centerIn: parent
         width: Math.min(parent.width - PluginTheme.dp(24), PluginTheme.dp(340))
-        standardButtons: Dialog.Ok | Dialog.Cancel
         onAccepted: {
             if (root.presetStore.renameGroup(renameGroupDialog.targetGroupId, renameGroupField.text))
                 root.statusMessage("分组已重命名")
@@ -566,14 +623,11 @@ Item {
     }
 
     // 弹窗：重命名链接别名
-    Dialog {
+    PresetDialog {
         id: renameLinkDialog
         property string targetUrl: ""
         title: "重命名 / 设置别名"
-        modal: true
-        anchors.centerIn: parent
         width: Math.min(parent.width - PluginTheme.dp(24), PluginTheme.dp(360))
-        standardButtons: Dialog.Ok | Dialog.Cancel
         onAccepted: {
             if (root.presetStore.setAlias(renameLinkDialog.targetUrl, renameLinkField.text))
                 root.statusMessage("已更新预设名称")
@@ -587,14 +641,11 @@ Item {
     }
 
     // 弹窗：编辑链接
-    Dialog {
+    PresetDialog {
         id: editLinkDialog
         property string oldUrl: ""
         title: "修改 / 编辑链接"
-        modal: true
-        anchors.centerIn: parent
         width: Math.min(parent.width - PluginTheme.dp(24), PluginTheme.dp(400))
-        standardButtons: Dialog.Ok | Dialog.Cancel
         onAccepted: {
             if (root.presetStore.editLink(editLinkDialog.oldUrl, editLinkUrlField.text, editLinkAliasField.text))
                 root.statusMessage("已更新预设链接")

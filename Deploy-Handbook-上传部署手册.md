@@ -9,15 +9,15 @@
 ## 〇、本次发布前快照（每轮复制一份填写）
 
 ```text
-发布轮次  : v1.27 修复发布（AppContextMenu 官方圆角多级菜单 + 预设双击解析） ✅ 2026-12 已完成
+发布轮次  : v1.28 修复发布（预设管理全弹窗统一圆角主题窗口） ✅ 2026-12 已完成
 插件名称  : sp-YTB下载（sp-ytb-download-v1）
-版本      : 1.27（最低SP版本 3.1 / 插件API版本 24）
-包名      : sp-sp-ytb-download-v1-v1.27.pkg
-sha256    : 1a5d36c2fc09a2f5882d974c55a5051757fe50f3c1d45095ede9fd77586881e4 ✅
-打包输出  : C:\SPytb-buildw\pkg-v1.27-r1（API 24 打包器，5项校验全过）
-ReleaseTag: v1.27
-Release ID: 483343926
-asset ID  : 885465533 ✅ HASH_MATCH=True
+版本      : 1.28（最低SP版本 3.1 / 插件API版本 24）
+包名      : sp-sp-ytb-download-v1-v1.28.pkg
+sha256    : 12e38443c1cfade13d1cae2c67d686db4771085303c77424f752a98631af4f50 ✅
+打包输出  : C:\SPytb-buildw\pkg-v1.28-r1（API 24 打包器，5项校验全过）
+ReleaseTag: v1.28
+Release ID: 483373880
+asset ID  : 885576444
 独立仓库  : https://github.com/ggwpcj/sp-ytb-download
 ```
 
