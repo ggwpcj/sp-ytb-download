@@ -179,24 +179,13 @@ Item {
                 }
             }
 
-            Loader {
-                id: placeholderCardLoader
-                objectName: "ytbPlaceholderCardLoader"
-                anchors.left: parent.left
-                anchors.right: parent.right
-                height: root.hostPage.taskCardHeight
-                active: root.taskModel.count <= 0
-
-                sourceComponent: Component {
-                    YtbTaskCard {
-                        taskId: "placeholder"
-                        routeValue: root.hostPage.routeValue
-                        routeOptions: root.hostPage.routeOptions
-                        subtitleRows: [{"label": "不下载字幕", "key": ""}]
-                        statusText: "等待解析"
-                        showRouteSelector: false
-                    }
-                }
+            Text {
+                visible: root.taskModel.count <= 0
+                anchors.centerIn: parent
+                text: "粘贴 YouTube 链接后点击「解析」"
+                color: PluginTheme.mutedText
+                font.family: PluginTheme.fontFamily
+                font.pixelSize: PluginTheme.controlFontSize
             }
         }
 

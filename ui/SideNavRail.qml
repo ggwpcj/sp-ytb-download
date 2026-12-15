@@ -45,14 +45,22 @@ Rectangle {
                 width: parent.width
                 height: PluginTheme.controlHeight + PluginTheme.dp(4)
                 radius: PluginTheme.dp(4)
-                color: active ? PluginTheme.accent
-                              : (navMouse.containsMouse ? PluginTheme.field : "transparent")
-                border.color: active ? PluginTheme.accent : "transparent"
+                color: active ? PluginTheme.field
+                              : (navMouse.containsMouse ? Qt.rgba(PluginTheme.text.r, PluginTheme.text.g, PluginTheme.text.b, 0.06) : "transparent")
+                border.color: active ? PluginTheme.border : "transparent"
                 border.width: PluginTheme.physicalPixel
+
+                Rectangle {
+                    visible: navItem.active
+                    anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: PluginTheme.dp(4) }
+                    width: PluginTheme.dp(3)
+                    radius: width / 2
+                    color: PluginTheme.accent
+                }
 
                 Row {
                     anchors.fill: parent
-                    anchors.leftMargin: PluginTheme.dp(10)
+                    anchors.leftMargin: PluginTheme.dp(12)
                     anchors.rightMargin: PluginTheme.dp(8)
                     spacing: PluginTheme.dp(6)
 
@@ -60,7 +68,7 @@ Rectangle {
                         width: Math.max(0, parent.width - (badgeRect.visible ? badgeRect.width + parent.spacing : 0))
                         height: parent.height
                         text: String(navItem.modelData.title || "")
-                        color: navItem.active ? "#ffffff" : PluginTheme.text
+                        color: PluginTheme.text
                         font.family: PluginTheme.fontFamily
                         font.pixelSize: PluginTheme.controlFontSize
                         font.bold: navItem.active
@@ -75,15 +83,15 @@ Rectangle {
                         width: Math.max(PluginTheme.dp(18), badgeText.implicitWidth + PluginTheme.dp(8))
                         height: PluginTheme.dp(18)
                         radius: height / 2
-                        color: navItem.active ? "#33ffffff" : PluginTheme.field
-                        border.color: navItem.active ? "#66ffffff" : PluginTheme.border
+                        color: PluginTheme.surface
+                        border.color: PluginTheme.border
                         border.width: PluginTheme.physicalPixel
 
                         Text {
                             id: badgeText
                             anchors.centerIn: parent
                             text: navItem.badgeCount > 99 ? "99+" : String(navItem.badgeCount)
-                            color: navItem.active ? "#ffffff" : PluginTheme.mutedText
+                            color: PluginTheme.mutedText
                             font.family: PluginTheme.fontFamily
                             font.pixelSize: Math.max(10, PluginTheme.controlFontSize - 2)
                         }

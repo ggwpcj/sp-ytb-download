@@ -203,8 +203,7 @@ PluginWorkspacePage {
     }
 
     function selectedToolbarRoute() {
-        return String(root.routeOptions[Math.max(0, routeSelect.currentIndex)].value
-                      || "second")
+        return String(root.routeValue || "second") === "front" ? "front" : "second"
     }
 
     function taskIndex(taskId) {

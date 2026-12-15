@@ -202,10 +202,7 @@ Item {
                             }
                             if (presetRowCard.isGroup) {
                                 root.presetStore.toggle(String(presetRowCard.modelData.id || ""))
-                            }
-                        }
-                        onDoubleClicked: function(mouse) {
-                            if (mouse.button === Qt.LeftButton && !presetRowCard.isGroup) {
+                            } else {
                                 root.parsePresetRequested(String(presetRowCard.modelData.url || ""))
                             }
                         }
