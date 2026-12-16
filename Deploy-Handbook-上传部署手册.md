@@ -9,15 +9,15 @@
 ## 〇、本次发布前快照（每轮复制一份填写）
 
 ```text
-发布轮次  : v1.36 诊断增强（增加频道解析与本地进程详细调试日志） ✅ 2026-12 已完成
+发布轮次  : v1.37 根治修复（修复 Array.isArray(QVariantList) 导致频道列表被清空） ✅ 2026-12 已完成
 插件名称  : sp-YTB下载（sp-ytb-download-v1）
-版本      : 1.36（最低SP版本 3.1 / 插件API版本 24）
-包名      : sp-sp-ytb-download-v1-v1.36.pkg
-sha256    : 69634a3dca8f0a2ce90e4fdf7be7e4f119614da5e3067ddf6c67f2e1a19ec238 ✅
-打包输出  : C:\SPytb-buildw\pkg-v1.36-r1（API 24 打包器，5项校验全过）
-ReleaseTag: v1.36
-Release ID: 484224217
-asset ID  : 888471958 ✅ HASH_MATCH=True
+版本      : 1.37（最低SP版本 3.1 / 插件API版本 24）
+包名      : sp-sp-ytb-download-v1-v1.37.pkg
+sha256    : c2660a20e1afc568d10bc73fc159d497c292ea968a856cbf296dba13cb2bf82e ✅
+打包输出  : C:\SPytb-buildw\pkg-v1.37-r1（API 24 打包器，5项校验全过）
+ReleaseTag: v1.37
+Release ID: 484229917
+asset ID  : 888496810 ✅ HASH_MATCH=True
 独立仓库  : https://github.com/ggwpcj/sp-ytb-download
 ```
 

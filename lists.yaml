@@ -1,9 +1,9 @@
 - name: sp-YTB下载
   id: sp-ytb-download-v1
-  version: '1.36'
+  version: '1.37'
   api_version: 24
   minimum_sp_version: '3.1'
-  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.36/sp-sp-ytb-download-v1-v1.36.pkg
-  sha256: 69634a3dca8f0a2ce90e4fdf7be7e4f119614da5e3067ddf6c67f2e1a19ec238
+  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.37/sp-sp-ytb-download-v1-v1.37.pkg
+  sha256: c2660a20e1afc568d10bc73fc159d497c292ea968a856cbf296dba13cb2bf82e
   author: ggwpcj
-  introduction: 在频道解析与本地进程控制器中增加详细调试日志（写入 SimProxy 诊断日志），便于快速定位解析失败原因
+  introduction: 根治频道解析过滤中 Array.isArray(QVariantList) 返回 false 导致频道视频列表被清空的 Bug

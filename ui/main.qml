@@ -850,7 +850,10 @@ PluginWorkspacePage {
     }
 
     function filterChannelRows(rows) {
-        let list = Array.isArray(rows) ? rows.slice() : []
+        let list = []
+        const count = rows && rows.length !== undefined ? Number(rows.length) : 0
+        for (let i = 0; i < count; ++i)
+            list.push(rows[i])
         if (root.channelMaxVideos > 0 && list.length > root.channelMaxVideos)
             list = list.slice(0, root.channelMaxVideos)
         if (root.channelRecentDays > 0) {
