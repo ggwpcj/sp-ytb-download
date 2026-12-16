@@ -13,7 +13,7 @@ Item {
     property bool unifiedProxy: true
     property string saveDirectoryPath: ""
     property int maxConcurrentDownloads: 3
-    property int unifiedQualityHeight: 0
+    property int unifiedQualityHeight: 720
     property var unifiedQualityOptions: []
     property int channelMaxVideos: 30
     property int channelRecentDays: 0
@@ -401,7 +401,7 @@ Item {
 
                     Text {
                         width: parent.width
-                        text: "插件版本：v1.37（sp-ytb-download-v1）\n解析策略：优先在线解析，失败时自动回退本地 yt-dlp + QuickJS。\n混流策略：仅分离音视频画质在下载前按需准备 FFmpeg，全部网络请求与断点下载由 SP 宿主托管。"
+                        text: "插件版本：v1.38（sp-ytb-download-v1）\n解析策略：优先在线解析，失败时自动回退本地 yt-dlp + QuickJS。\n混流策略：仅分离音视频画质在下载前按需准备 FFmpeg，全部网络请求与断点下载由 SP 宿主托管。"
                         color: PluginTheme.mutedText
                         font.family: PluginTheme.fontFamily
                         font.pixelSize: Math.max(11, PluginTheme.controlFontSize - 1)

@@ -40,7 +40,7 @@ PluginWorkspacePage {
     ]
     property string routeValue: String(root.spPlugin.get("route", "second"))
     property bool unifiedProxy: true
-    property int unifiedQualityHeight: 0
+    property int unifiedQualityHeight: 720
     readonly property var unifiedQualityOptions: [
         {"label": "统一画质", "height": 0},
         {"label": "2160p", "height": 2160}, {"label": "1440p", "height": 1440},
@@ -2700,6 +2700,64 @@ PluginWorkspacePage {
         }
     }
 
+    footerActions: Row {
+        visible: root.currentTabIndex === 0
+        height: visible ? PluginTheme.controlHeight : 0
+        spacing: root.sectionSpacing
+
+        Text {
+            objectName: "ytbBatchCount"
+            visible: taskModel.count > 0
+            height: parent.height
+            text: root.batchCountText()
+            color: PluginTheme.mutedText
+            font.family: PluginTheme.fontFamily
+            font.pixelSize: PluginTheme.controlFontSize
+            verticalAlignment: Text.AlignVCenter
+        }
+
+        Loader {
+            id: unifiedQualityLoader
+            objectName: "ytbUnifiedQualityLoader"
+            width: active ? PluginTheme.dp(110) : 0
+            height: parent.height
+            active: root.batchMode
+            sourceComponent: Component {
+                AppSelect {
+                    objectName: "ytbUnifiedQualitySelect"
+                    model: root.unifiedQualityOptions
+                    textRole: "label"
+                    controlled: true
+                    currentIndex: root.unifiedQualityOptions.findIndex(function(row) {
+                        return row.height === root.unifiedQualityHeight
+                    })
+                    onActivated: function(index) {
+                        const height = root.unifiedQualityOptions[index].height
+                        root.setUnifiedQuality(height)
+                        root.spPlugin.set("unifiedQualityHeight", height)
+                    }
+                }
+            }
+        }
+
+        AppButton {
+            id: downloadButton
+            objectName: "ytbVideoDownloadButton"
+            height: parent.height
+            text: root.batchActionText()
+            primary: true
+            enabled: (root.resolvingCount <= 0 || root.preparingCount > 0
+                         || root.activeDownloadCount > 0
+                         || root.pausedDownloadCount > 0)
+                     && (root.selectedDownloadableCount > 0
+                         || root.preparingCount > 0
+                         || root.activeDownloadCount > 0
+                         || root.pausedDownloadCount > 0)
+            activityRunning: root.preparingCount > 0
+            onClicked: root.handleBatchActionAndJump()
+        }
+    }
+
     Component.onCompleted: {
         root.setSaveDirectory(root.spPlugin.get("saveDirectory", ""))
         if (/^[a-z]:[\\/]Users[\\/]/i.test(root.saveDirectoryPath))
@@ -2708,7 +2766,8 @@ PluginWorkspacePage {
         root.routeValue = savedRoute === "front" ? "front" : "second"
         if (savedRoute !== root.routeValue)
             root.spPlugin.set("route", root.routeValue)
-        root.unifiedQualityHeight = Number(root.spPlugin.get("unifiedQualityHeight", 0) || 0)
+        const savedQuality = root.spPlugin.get("unifiedQualityHeight", 720)
+        root.unifiedQualityHeight = savedQuality === undefined || savedQuality === null ? 720 : Number(savedQuality)
         root.maxConcurrentDownloads = Math.max(1, Number(root.spPlugin.get("maxConcurrentDownloads", 3) || 3))
         const savedMaxVideos = root.spPlugin.get("channelMaxVideos", 30)
         root.channelMaxVideos = savedMaxVideos === undefined || savedMaxVideos === null ? 30 : Math.max(0, Number(savedMaxVideos))

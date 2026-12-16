@@ -76,10 +76,10 @@ Item {
             }
         }
 
-        // 中间解析结果列表
+        // 中间解析结果列表（底边与侧栏底部对齐）
         Item {
             width: parent.width
-            height: Math.max(0, parent.height - resolveToolbar.height - resolveFooter.height - root.sectionSpacing * 2)
+            height: Math.max(0, parent.height - resolveToolbar.height - root.sectionSpacing)
 
             AppCheckBox {
                 id: taskSelectAll
@@ -192,66 +192,6 @@ Item {
                 font.pixelSize: PluginTheme.controlFontSize
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
-            }
-        }
-
-        // 底部操作栏：计数 + 统一画质 + 开始下载（加入队列并跳转）
-        Row {
-            id: resolveFooter
-            width: parent.width
-            height: PluginTheme.controlHeight
-            spacing: root.sectionSpacing
-
-            Text {
-                objectName: "ytbBatchCount"
-                width: Math.max(0, parent.width - (unifiedQualityLoader.active ? unifiedQualityLoader.width + parent.spacing : 0)
-                                - downloadButton.width - parent.spacing)
-                height: parent.height
-                text: root.taskModel.count > 0 ? root.hostPage.batchCountText() : ""
-                color: PluginTheme.mutedText
-                font.family: PluginTheme.fontFamily
-                font.pixelSize: PluginTheme.controlFontSize
-                verticalAlignment: Text.AlignVCenter
-                elide: Text.ElideRight
-            }
-
-            Loader {
-                id: unifiedQualityLoader
-                objectName: "ytbUnifiedQualityLoader"
-                width: active ? PluginTheme.dp(110) : 0
-                height: parent.height
-                active: root.hostPage.batchMode
-                sourceComponent: Component {
-                    AppSelect {
-                        objectName: "ytbUnifiedQualitySelect"
-                        model: root.hostPage.unifiedQualityOptions
-                        textRole: "label"
-                        controlled: true
-                        currentIndex: root.hostPage.unifiedQualityOptions.findIndex(function(row) {
-                            return row.height === root.hostPage.unifiedQualityHeight
-                        })
-                        onActivated: function(index) {
-                            root.hostPage.setUnifiedQuality(root.hostPage.unifiedQualityOptions[index].height)
-                        }
-                    }
-                }
-            }
-
-            AppButton {
-                id: downloadButton
-                objectName: "ytbVideoDownloadButton"
-                height: parent.height
-                text: root.hostPage.batchActionText()
-                primary: parseButton.primary
-                enabled: (root.hostPage.resolvingCount <= 0 || root.hostPage.preparingCount > 0
-                             || root.hostPage.activeDownloadCount > 0
-                             || root.hostPage.pausedDownloadCount > 0)
-                         && (root.hostPage.selectedDownloadableCount > 0
-                             || root.hostPage.preparingCount > 0
-                             || root.hostPage.activeDownloadCount > 0
-                             || root.hostPage.pausedDownloadCount > 0)
-                activityRunning: root.hostPage.preparingCount > 0
-                onClicked: root.hostPage.handleBatchActionAndJump()
             }
         }
     }

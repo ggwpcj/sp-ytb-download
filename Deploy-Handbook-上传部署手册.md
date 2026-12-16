@@ -9,15 +9,15 @@
 ## 〇、本次发布前快照（每轮复制一份填写）
 
 ```text
-发布轮次  : v1.37 根治修复（修复 Array.isArray(QVariantList) 导致频道列表被清空） ✅ 2026-12 已完成
+发布轮次  : v1.38 布局优化（底部任务栏按钮对齐侧栏 + 默认统一画质 720p） ✅ 2026-12 已完成
 插件名称  : sp-YTB下载（sp-ytb-download-v1）
-版本      : 1.37（最低SP版本 3.1 / 插件API版本 24）
-包名      : sp-sp-ytb-download-v1-v1.37.pkg
-sha256    : c2660a20e1afc568d10bc73fc159d497c292ea968a856cbf296dba13cb2bf82e ✅
-打包输出  : C:\SPytb-buildw\pkg-v1.37-r1（API 24 打包器，5项校验全过）
-ReleaseTag: v1.37
-Release ID: 484229917
-asset ID  : 888496810 ✅ HASH_MATCH=True
+版本      : 1.38（最低SP版本 3.1 / 插件API版本 24）
+包名      : sp-sp-ytb-download-v1-v1.38.pkg
+sha256    : 87675726a3ed2c4b968ea80876b73b06dcc9a0b2176920307488ca7e4ef19720 ✅
+打包输出  : C:\SPytb-buildw\pkg-v1.38-r1（API 24 打包器，5项校验全过）
+ReleaseTag: v1.38
+Release ID: 484234688
+asset ID  : 888517051 ✅ HASH_MATCH=True
 独立仓库  : https://github.com/ggwpcj/sp-ytb-download
 ```
 
