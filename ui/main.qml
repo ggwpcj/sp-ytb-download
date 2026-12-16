@@ -888,11 +888,15 @@ PluginWorkspacePage {
         root.channelRequestRoute = route
         root.channelPresetRefresh = refreshPreset === true
         root.channelRequestId = "channel-" + (++root.nextPlaylistRequest)
+        root.spPlugin.log("YTB openChannel id=" + root.channelRequestId + " url=" + url
+                          + " route=" + route + " maxVideos=" + root.channelMaxVideos
+                          + " recentDays=" + root.channelRecentDays)
         localResolver.beginPlaylist(root.channelRequestId, url, route, true, root.channelMaxVideos)
     }
 
     function finishChannel(result, error) {
         if (error.length) {
+            root.spPlugin.log("YTB finishChannel failed route=" + root.channelRequestRoute + " error=" + error)
             root.channelErrorText = "获取频道失败：" + error
                     + (root.channelRequestRoute === "second"
                        ? "\n提示：当前使用「二级代理」，若二级代理未连通或被拦截，请到「设置」切换为「一级代理」后重试。" : "")
@@ -903,6 +907,10 @@ PluginWorkspacePage {
         const allRows = result.rows || []
         const saved = root.savePresetRows(url, allRows, result.label)
         const rows = root.filterChannelRows(allRows)
+        root.spPlugin.log("YTB finishChannel ok allRows=" + allRows.length
+                          + " filteredRows=" + rows.length
+                          + " refresh=" + root.channelPresetRefresh
+                          + " saved=" + saved)
         if (allRows.length > 0 && rows.length === 0 && root.channelRecentDays > 0) {
             root.channelErrorText = "频道最新 " + allRows.length + " 个视频均已下载或超出最近 " + root.channelRecentDays + " 天筛选范围"
         } else {

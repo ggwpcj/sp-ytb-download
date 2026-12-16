@@ -375,6 +375,7 @@ Item {
                 if (!root.processId.length)
                     root.finish(null, "无法启动本地解析进程")
             } else if (operation === "normalize_channel" && root.current.discoverUploads) {
+                root.spPlugin.log("YTB normalize_channel discoverUploads uploadsId=" + String(value.uploadsId || "") + " label=" + String(value.label || ""))
                 if (!value.uploadsId) {
                     root.finish(null, "未找到频道的全部上传列表")
                     return
@@ -454,6 +455,11 @@ Item {
             // stderr is bounded by the host; keep actionable extractor errors
             // without writing large signed media URLs or metadata to logs.
             const operation = String(root.current.processOperation || "")
+            const stderrPreview = String(value.stderr || "").replace(/https?:\/\/\S+/g, "[URL]").trim().slice(-300)
+            root.spPlugin.log("YTB process finished op=" + operation + " ok=" + (value.ok === true)
+                              + " stdoutLen=" + String(value.stdout || "").length
+                              + (value.error ? " err=" + String(value.error) : "")
+                              + (stderrPreview ? " stderr=" + stderrPreview : ""))
             root.callBackend(operation === "channel_request" ? "normalize_channel"
                              : operation === "playlist_request" ? "normalize_playlist"
                              : "normalize_local_resolve", {

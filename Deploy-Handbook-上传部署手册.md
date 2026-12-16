@@ -9,15 +9,15 @@
 ## 〇、本次发布前快照（每轮复制一份填写）
 
 ```text
-发布轮次  : v1.35 优化发布（频道失败显式提示 + 清理完善 YTB 专属手册） ✅ 2026-12 已完成
+发布轮次  : v1.36 诊断增强（增加频道解析与本地进程详细调试日志） ✅ 2026-12 已完成
 插件名称  : sp-YTB下载（sp-ytb-download-v1）
-版本      : 1.35（最低SP版本 3.1 / 插件API版本 24）
-包名      : sp-sp-ytb-download-v1-v1.35.pkg
-sha256    : c35977dadbf20685c10f03ddd42860af992c1863c172c3b149bfc3c4a3f7beb5 ✅
-打包输出  : C:\SPytb-buildw\pkg-v1.35-r1（API 24 打包器，5项校验全过）
-ReleaseTag: v1.35
-Release ID: 484203256
-asset ID  : 888385049 ✅ HASH_MATCH=True
+版本      : 1.36（最低SP版本 3.1 / 插件API版本 24）
+包名      : sp-sp-ytb-download-v1-v1.36.pkg
+sha256    : 69634a3dca8f0a2ce90e4fdf7be7e4f119614da5e3067ddf6c67f2e1a19ec238 ✅
+打包输出  : C:\SPytb-buildw\pkg-v1.36-r1（API 24 打包器，5项校验全过）
+ReleaseTag: v1.36
+Release ID: 484224217
+asset ID  : 888471958 ✅ HASH_MATCH=True
 独立仓库  : https://github.com/ggwpcj/sp-ytb-download
 ```
 

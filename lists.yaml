@@ -1,9 +1,9 @@
 - name: sp-YTB下载
   id: sp-ytb-download-v1
-  version: '1.35'
+  version: '1.36'
   api_version: 24
   minimum_sp_version: '3.1'
-  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.35/sp-sp-ytb-download-v1-v1.35.pkg
-  sha256: c35977dadbf20685c10f03ddd42860af992c1863c172c3b149bfc3c4a3f7beb5
+  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.36/sp-sp-ytb-download-v1-v1.36.pkg
+  sha256: 69634a3dca8f0a2ce90e4fdf7be7e4f119614da5e3067ddf6c67f2e1a19ec238
   author: ggwpcj
-  introduction: 频道解析失败与天数过滤提示在页面中央显式展示（含二级代理切换指引），并全面清理完善 YTB 专属上传部署手册
+  introduction: 在频道解析与本地进程控制器中增加详细调试日志（写入 SimProxy 诊断日志），便于快速定位解析失败原因
