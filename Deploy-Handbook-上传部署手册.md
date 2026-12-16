@@ -9,15 +9,15 @@
 ## 〇、本次发布前快照（每轮复制一份填写）
 
 ```text
-发布轮次  : v1.34 界面优化（预设弹窗改用纯圆角 Popup + 圆角 AppButton） ✅ 2026-12 已完成
+发布轮次  : v1.35 优化发布（频道失败显式提示 + 清理完善 YTB 专属手册） ✅ 2026-12 已完成
 插件名称  : sp-YTB下载（sp-ytb-download-v1）
-版本      : 1.34（最低SP版本 3.1 / 插件API版本 24）
-包名      : sp-sp-ytb-download-v1-v1.34.pkg
-sha256    : 07cfb67875564aae445bf885db133d532cb83b36cda6be1289024eda4974a37b ✅
-打包输出  : C:\SPytb-buildw\pkg-v1.34-r1（API 24 打包器，5项校验全过）
-ReleaseTag: v1.34
-Release ID: 483433002
-asset ID  : 885723102 ✅ HASH_MATCH=True
+版本      : 1.35（最低SP版本 3.1 / 插件API版本 24）
+包名      : sp-sp-ytb-download-v1-v1.35.pkg
+sha256    : c35977dadbf20685c10f03ddd42860af992c1863c172c3b149bfc3c4a3f7beb5 ✅
+打包输出  : C:\SPytb-buildw\pkg-v1.35-r1（API 24 打包器，5项校验全过）
+ReleaseTag: v1.35
+Release ID: 484203256
+asset ID  : 888385049 ✅ HASH_MATCH=True
 独立仓库  : https://github.com/ggwpcj/sp-ytb-download
 ```
 
@@ -46,8 +46,8 @@ SP 校验：线上 lists.yaml 的 sha256 == 实际下载的 pkg 文件哈希
 3. 打包器：`D:\sp-YTB下载\sp-plugin-packager\package_plugin.py`（支持 API 24；已在 `.sp-package-ignore` 与 `.gitignore` 中排除）。
 4. Token：`D:\gugechajian-0905\GITHUB_TOKEN.txt`（敏感，仅临时 remote / API 用，推后立即还原；绝不写入任何文件/提交/包/聊天）。
 5. 源码目录：`D:\sp-YTB下载`。
-6. 发布仓库：`https://github.com/ggwpcj/sp-ytb-download.git`（独立仓库，与 `ggwpcj/sp-plugin-library` 网盘插件完全隔离）。
-7. 商城 PR fork（如需提交官方目录）：`C:\SPytb-buildw\pluginfork`（origin 指向 fork `ggwpcj/plugins`，勿指向上游 `spworker2026/plugins`，见铁律 R-14）。
+6. 发布仓库：`https://github.com/ggwpcj/sp-ytb-download.git`（独立仓库）。
+7. 本机代理：PowerShell 请求 GitHub API/Raw 需加 `-Proxy "http://127.0.0.1:1081"`，Git 推送需加 `-c http.sslBackend=openssl`。
 
 ---
 
@@ -76,7 +76,7 @@ python "C:\SPytb-buildw\qmlcheck2.py" "D:\sp-YTB下载\ui\main.qml"
   version: '1.24'
   api_version: 24
   minimum_sp_version: '3.1'
-  package: https://github.com/ggwpcj/sp-plugin-library/releases/download/ytb-v1.24/sp-ytb-download-v1.24.pkg
+  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/vX.Y/sp-sp-ytb-download-v1-vX.Y.pkg
   sha256: <占位，步骤 8 再填真实哈希>
   author: ggwpcj
   introduction: <本次功能介绍>
@@ -85,10 +85,10 @@ python "C:\SPytb-buildw\qmlcheck2.py" "D:\sp-YTB下载\ui\main.qml"
 
 ### 步骤 4：打包（`sp-plugin-packager`）
 ```powershell
-python "C:\SPytb-buildw\sp-plugin-packager\package_plugin.py" `
+python "D:\sp-YTB下载\sp-plugin-packager\package_plugin.py" `
   --source "D:\sp-YTB下载" `
-  --output "C:\SPytb-buildw\pkg-vX.Y-rN" `
-  --release-url "https://github.com/ggwpcj/sp-plugin-library/releases/download/ytb-vX.Y" `
+  --output "C:\SPytb-buildw\pkg-vX.Y-r1" `
+  --release-url "https://github.com/ggwpcj/sp-ytb-download/releases/download/vX.Y" `
   --author "ggwpcj" `
   --introduction "<本次功能介绍>" `
   --seven-zip "C:\Program Files\7-Zip\7z.exe"
@@ -101,39 +101,34 @@ python "C:\SPytb-buildw\sp-plugin-packager\package_plugin.py" `
 
 ### 步骤 5：上传/替换 GitHub Release asset
 ```powershell
-$token = (Get-Content -LiteralPath "C:\SPytb-buildw\GITHUB_TOKEN.txt" -Raw).Trim()
+$token = (Get-Content -LiteralPath "D:\gugechajian-0905\GITHUB_TOKEN.txt" -Raw).Trim()
 $headers = @{ Authorization = "token $token"; Accept = "application/vnd.github+json" }
+$proxy = "http://127.0.0.1:1081"
 
-# 1. 新版本首次发布：创建 Release（tag_name = name = ytb-vX.Y）
+# 1. 新版本首次发布：创建 Release（tag_name = vX.Y）
 $releaseBody = @{
-    tag_name = "ytb-vX.Y"
+    tag_name = "vX.Y"
     name = "sp-YTB下载 vX.Y"
     body = "<本次更新说明>"
     draft = $false
     prerelease = $false
 } | ConvertTo-Json
-$rel = Invoke-RestMethod -Method Post -Uri "https://api.github.com/repos/ggwpcj/sp-plugin-library/releases" -Headers $headers -ContentType "application/json; charset=utf-8" -Body $releaseBody
-# 记录 $rel.id 作为 <RELEASE_ID>
-
-# 若同版本覆盖：先删旧 asset
-# Invoke-RestMethod -Method Delete -Uri "https://api.github.com/repos/ggwpcj/sp-plugin-library/releases/assets/<旧ASSET_ID>" -Headers $headers
+$rel = Invoke-RestMethod -Method Post -Uri "https://api.github.com/repos/ggwpcj/sp-ytb-download/releases" -Headers $headers -ContentType "application/json; charset=utf-8" -Body $releaseBody -Proxy $proxy
 
 # 2. 上传新包
-$pkgPath = "C:\SPytb-buildw\pkg-vX.Y-rN\sp-ytb-download-vX.Y.pkg"
-$uploadUrl = "https://uploads.github.com/repos/ggwpcj/sp-plugin-library/releases/$($rel.id)/assets?name=sp-ytb-download-vX.Y.pkg"
+$pkgFile = "sp-sp-ytb-download-v1-vX.Y.pkg"
+$pkgPath = "C:\SPytb-buildw\pkg-vX.Y-r1\$pkgFile"
+$uploadUrl = "https://uploads.github.com/repos/ggwpcj/sp-ytb-download/releases/$($rel.id)/assets?name=$pkgFile"
 $data = [System.IO.File]::ReadAllBytes($pkgPath)
-$resp = Invoke-RestMethod -Method Post -Uri $uploadUrl -Headers $headers -ContentType "application/octet-stream" -Body $data
-# 记录 $resp.id（新 asset id）与 $resp.browser_download_url（即接入 SP 的直链）
+$resp = Invoke-RestMethod -Method Post -Uri $uploadUrl -Headers $headers -ContentType "application/octet-stream" -Body $data -Proxy $proxy
 ```
 
 ### 步骤 6：远程下载验证哈希（必做，HASH_MATCH）
 ```powershell
-$downloadUrl = "https://github.com/ggwpcj/sp-plugin-library/releases/download/ytb-vX.Y/sp-ytb-download-vX.Y.pkg"
-Invoke-WebRequest -Uri $downloadUrl -OutFile "C:\SPytb-buildw\remote-ytb-vX.Y.pkg"
+$downloadUrl = "https://github.com/ggwpcj/sp-ytb-download/releases/download/vX.Y/sp-sp-ytb-download-v1-vX.Y.pkg"
+Invoke-WebRequest -Uri $downloadUrl -OutFile "C:\SPytb-buildw\remote-ytb-vX.Y.pkg" -Proxy "http://127.0.0.1:1081"
 $remote = (Get-FileHash -LiteralPath "C:\SPytb-buildw\remote-ytb-vX.Y.pkg" -Algorithm SHA256).Hash.ToLowerInvariant()
-$local  = (Get-FileHash -LiteralPath "C:\SPytb-buildw\pkg-vX.Y-rN\sp-ytb-download-vX.Y.pkg" -Algorithm SHA256).Hash.ToLowerInvariant()
-Write-Output "LOCAL=$local"
-Write-Output "REMOTE=$remote"
+$local  = (Get-FileHash -LiteralPath "C:\SPytb-buildw\pkg-vX.Y-r1\sp-sp-ytb-download-v1-vX.Y.pkg" -Algorithm SHA256).Hash.ToLowerInvariant()
 Write-Output "HASH_MATCH=$($remote -eq $local)"
 ```
 
@@ -142,18 +137,16 @@ Write-Output "HASH_MATCH=$($remote -eq $local)"
 git -C "D:\sp-YTB下载" add .
 git -C "D:\sp-YTB下载" commit -m "<说明>"
 
-$token = (Get-Content -LiteralPath "C:\SPytb-buildw\GITHUB_TOKEN.txt" -Raw).Trim()
-git -C "D:\sp-YTB下载" remote set-url origin "https://x-access-token:$token@github.com/ggwpcj/sp-plugin-library.git"
-git -C "D:\sp-YTB下载" push origin main
-git -C "D:\sp-YTB下载" remote set-url origin "https://github.com/ggwpcj/sp-plugin-library.git"
-Write-Output "REMOTE_RESTORED"
+$token = (Get-Content -LiteralPath "D:\gugechajian-0905\GITHUB_TOKEN.txt" -Raw).Trim()
+git -C "D:\sp-YTB下载" remote set-url origin "https://x-access-token:$token@github.com/ggwpcj/sp-ytb-download.git"
+git -C "D:\sp-YTB下载" -c http.sslBackend=openssl push origin main
+git -C "D:\sp-YTB下载" remote set-url origin "https://github.com/ggwpcj/sp-ytb-download.git"
 ```
 
 ### 步骤 8：把已验证哈希写入 `lists.yaml` 并推送（关键）
 编辑 `lists.yaml` 的 `sha256:` 为步骤 6 的**小写** 64 位哈希，提交推送后抓 raw 验证：
 ```powershell
-Invoke-WebRequest -Uri "https://raw.githubusercontent.com/ggwpcj/sp-plugin-library/main/lists.yaml" -OutFile "C:\SPytb-buildw\my-lists.yaml"
-# 确认 raw 内容：name=sp-YTB下载、version=X.Y 且 sha256=新哈希
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/ggwpcj/sp-ytb-download/main/lists.yaml" -OutFile "C:\SPytb-buildw\my-lists.yaml" -Proxy "http://127.0.0.1:1081"
 ```
 > 顺序注意：先步骤 4 打包 → 上传 → 验证 → **最后**填哈希。填完哈希后**不再重打包**（铁律 R-1）。
 
@@ -164,9 +157,9 @@ Invoke-WebRequest -Uri "https://raw.githubusercontent.com/ggwpcj/sp-plugin-libra
 3. 《铁律手册》R-2 当前版本号
 
 ### 步骤 10：SP 端接入与验证
-- **方式 A（清单源接入）**：SP 自定义清单源指向 `https://raw.githubusercontent.com/ggwpcj/sp-plugin-library/main/lists.yaml`，刷新/检查更新 → 检测到 `sp-YTB下载` 新版并安装。
+- **方式 A（清单源接入）**：SP 自定义清单源指向 `https://raw.githubusercontent.com/ggwpcj/sp-ytb-download/main/lists.yaml`，刷新/检查更新 → 检测到 `sp-YTB下载` 新版并安装。
 - **方式 B（直链安装）**：直接使用步骤 5/6 验证过的 `.pkg` Release 下载链接导入 SP：
-  `https://github.com/ggwpcj/sp-plugin-library/releases/download/ytb-vX.Y/sp-ytb-download-vX.Y.pkg`
+  `https://github.com/ggwpcj/sp-ytb-download/releases/download/vX.Y/sp-sp-ytb-download-v1-vX.Y.pkg`
 - 安装后实测：在线解析、本地 `yt-dlp + qjs` 备用解析、按需拉取 `ffmpeg`、代理线路切换（二级/一级）、频道预设与下载队列均正常。
 
 ---

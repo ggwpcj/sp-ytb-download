@@ -182,10 +182,16 @@ Item {
             Text {
                 visible: root.taskModel.count <= 0
                 anchors.centerIn: parent
-                text: "粘贴 YouTube 链接后点击「解析」"
-                color: PluginTheme.mutedText
+                width: Math.max(0, parent.width - PluginTheme.dp(32))
+                text: root.hostPage.channelErrorText.length > 0
+                      ? root.hostPage.channelErrorText
+                      : "粘贴 YouTube 链接后点击「解析」"
+                color: root.hostPage.channelErrorText.length > 0
+                       ? PluginTheme.danger : PluginTheme.mutedText
                 font.family: PluginTheme.fontFamily
                 font.pixelSize: PluginTheme.controlFontSize
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
             }
         }
 

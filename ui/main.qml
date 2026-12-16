@@ -58,6 +58,7 @@ PluginWorkspacePage {
     property string channelRequestUrl: ""
     property string channelRequestRoute: ""
     property string channelStatus: ""
+    property string channelErrorText: ""
     property var channelPresets: spPlugin.get("channelPresets", []) || []
     property var presetResolvedVideos: spPlugin.get("presetResolvedVideos", ({})) || ({})
     property string playlistPresetUrl: ""
@@ -548,6 +549,7 @@ PluginWorkspacePage {
         const input = root.playlistInput()
         if (!input.length)
             return
+        root.channelErrorText = ""
         const route = root.selectedToolbarRoute()
         const sourceUrl = root.currentPresetUrl
         if (root.playlistRequestId.length && root.playlistSourceUrl === sourceUrl)
@@ -724,6 +726,7 @@ PluginWorkspacePage {
     }
 
     function parseVideo() {
+        root.channelErrorText = ""
         if (root.channelParsing) {
             root.cancelListRequest("channel")
             root.stopBatchResolution("channel")
@@ -738,6 +741,7 @@ PluginWorkspacePage {
             root.statusText = "请粘贴 YouTube 视频链接或视频 ID"
             return
         }
+        root.channelErrorText = ""
         const route = root.selectedToolbarRoute()
         if (!root.spPlugin.checkProxy(route, "解析视频"))
             return
@@ -868,6 +872,7 @@ PluginWorkspacePage {
             return
         root.cancelListRequest("channel")
         root.cancelListRequest("playlist")
+        root.channelErrorText = ""
         const route = root.selectedToolbarRoute()
         const preset = root.channelPresets.find(row => row.url === url)
         if (preset && preset.rows && preset.rows.length) {
@@ -888,6 +893,9 @@ PluginWorkspacePage {
 
     function finishChannel(result, error) {
         if (error.length) {
+            root.channelErrorText = "获取频道失败：" + error
+                    + (root.channelRequestRoute === "second"
+                       ? "\n提示：当前使用「二级代理」，若二级代理未连通或被拦截，请到「设置」切换为「一级代理」后重试。" : "")
             root.statusText = "获取频道失败：" + error
             return
         }
@@ -895,6 +903,11 @@ PluginWorkspacePage {
         const allRows = result.rows || []
         const saved = root.savePresetRows(url, allRows, result.label)
         const rows = root.filterChannelRows(allRows)
+        if (allRows.length > 0 && rows.length === 0 && root.channelRecentDays > 0) {
+            root.channelErrorText = "频道最新 " + allRows.length + " 个视频均已下载或超出最近 " + root.channelRecentDays + " 天筛选范围"
+        } else {
+            root.channelErrorText = ""
+        }
         if (root.channelRecentDays > 0 && rows.length < allRows.length)
             root.statusText = "已按最近 " + root.channelRecentDays + " 天内未下载筛选出 " + rows.length + " 个视频"
         if (root.channelPresetRefresh) {

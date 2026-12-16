@@ -14,7 +14,7 @@
 | R-4 | **严禁把 `bin/` 二进制文件打入 `.pkg` 或提交 Git** | `yt-dlp.exe`、`qjs.exe`、`ffmpeg.exe` 体积大且由 SP 在运行时按 `local_resolver.py` 清单按需下载并校验 SHA-256。必须保留 `.sp-package-ignore` 中的 `bin`。 |
 | R-5 | **本地组件版本与 SHA-256 必须锁定** | `worker/local_resolver.py` 中的 `YTDLP_VERSION`、`QUICKJS_VERSION`、`FFMPEG_REVISION` 及 `ASSETS`/`FFMPEG_ASSETS` 摘要不得使用未校验的动态远程脚本或运行时自更新。 |
 | R-6 | **严禁关闭全局 TLS 校验** | 在线解析服务 `ytbdl.undo.it` 使用固定 `DIRECT_SERVICE_CERTIFICATE_SHA256` 校验；媒体直链异常证书交由 SP 公共下载器按插件与域名隔离确认并记忆。 |
-| R-7 | **`git remote` 带 token 推送后立即还原** | token 泄入 `origin` 是严重安全事故。推完立即执行 `git remote set-url origin "https://github.com/ggwpcj/sp-plugin-library.git"`。 |
+| R-7 | **`git remote` 带 token 推送后立即还原** | token 泄入 `origin` 是严重安全事故。推完立即执行 `git remote set-url origin "https://github.com/ggwpcj/sp-ytb-download.git"`。 |
 | R-8 | **token 绝不写入文件/提交/包/聊天** | 仅存放在本机隔离路径 `C:\SPytb-buildw\GITHUB_TOKEN.txt` 临时读取。 |
 | R-9 | **临时/杂散文件禁止留源码目录** | 测试脚本、`__pycache__`、`.pyc`、`.pkg` 等不得留在 `D:\sp-YTB下载`。构建产物与临时脚本统一放 `C:\SPytb-buildw\`。 |
 | R-10 | **打包 `--output` 必须用全新不存在的目录** | 打包器拒绝覆盖已存在目录（报 `FileExistsError`）。 |
@@ -40,7 +40,7 @@
 
 1. **SP 在线更新校验失败**：几乎都是因为先写了 `lists.yaml` 的 `sha256` 又重打包，或者填了大写哈希、或者 Release asset 传错文件。严格按「打包 → 上传 → 远程下载核对哈希 → 写小写哈希到 `lists.yaml` → 不再重打包」执行。
 2. **Git Push 输出在 stderr**：在 PowerShell 中 `git push` 的进度信息会输出到 `stderr`，不要把正常进度红字误判为失败；以 `$LASTEXITCODE -eq 0` 和远端 commit SHA 为准。
-3. **共用仓库 Tag 隔离**：若 `sp-YTB下载` 与其他插件共用 `ggwpcj/sp-plugin-library`，Release Tag 务必带插件前缀（如 `ytb-v1.24`），防止覆盖或冲突。
+3. **独立仓库规范**：`sp-YTB下载` 使用独立仓库 `ggwpcj/sp-ytb-download`，Release Tag 直接用 `vX.Y`，包名为 `sp-sp-ytb-download-v1-vX.Y.pkg`。
 
 ---
 
