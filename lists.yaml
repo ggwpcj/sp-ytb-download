@@ -4,6 +4,6 @@
   api_version: 24
   minimum_sp_version: '3.1'
   package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.39/sp-sp-ytb-download-v1-v1.39.pkg
-  sha256: ''
+  sha256: 7dbe89b2f3540ee813b34cb575a298b083d97cab61b1df1319fb955b291d04be
   author: ggwpcj
   introduction: 预设管理支持链接多选拖拽及导入合并导出，下载队列精简为单排操作栏，并优化侧栏选中高亮

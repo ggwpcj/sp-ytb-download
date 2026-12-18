@@ -9,13 +9,13 @@
 | 编号 | 铁律 | 说明/后果 |
 | --- | --- | --- |
 | R-1 | **写完 `lists.yaml` 的 `sha256` 后禁止重打包** | SP 校验线上 `lists.yaml` 的 `sha256` == 实际下载的 `.pkg` 哈希；重打包会导致哈希变化 → SP 校验失败。 |
-| R-2 | **版本号不许擅自递增** | 当前版本 `1.24`（`最低SP版本: '3.1'`、`插件API版本: 24`）。改版本需用户同意；`METADATA.yaml` 与 `lists.yaml` 版本必须一致。已安装过的版本不要同版本号覆盖重发（SP 可能判定“无需更新”）。 |
+| R-2 | **版本号不许擅自递增** | 当前版本 `1.39`（`最低SP版本: '3.1'`、`插件API版本: 24`）。改版本需用户同意；`METADATA.yaml` 与 `lists.yaml` 版本必须一致。已安装过的版本不要同版本号覆盖重发（SP 可能判定“无需更新”）。 |
 | R-3 | **`sha256` 一律小写** | `lists.yaml` 写大写哈希可能导致 SP 校验不匹配。 |
 | R-4 | **严禁把 `bin/` 二进制文件打入 `.pkg` 或提交 Git** | `yt-dlp.exe`、`qjs.exe`、`ffmpeg.exe` 体积大且由 SP 在运行时按 `local_resolver.py` 清单按需下载并校验 SHA-256。必须保留 `.sp-package-ignore` 中的 `bin`。 |
 | R-5 | **本地组件版本与 SHA-256 必须锁定** | `worker/local_resolver.py` 中的 `YTDLP_VERSION`、`QUICKJS_VERSION`、`FFMPEG_REVISION` 及 `ASSETS`/`FFMPEG_ASSETS` 摘要不得使用未校验的动态远程脚本或运行时自更新。 |
 | R-6 | **严禁关闭全局 TLS 校验** | 在线解析服务 `ytbdl.undo.it` 使用固定 `DIRECT_SERVICE_CERTIFICATE_SHA256` 校验；媒体直链异常证书交由 SP 公共下载器按插件与域名隔离确认并记忆。 |
 | R-7 | **`git remote` 带 token 推送后立即还原** | token 泄入 `origin` 是严重安全事故。推完立即执行 `git remote set-url origin "https://github.com/ggwpcj/sp-ytb-download.git"`。 |
-| R-8 | **token 绝不写入文件/提交/包/聊天** | 仅存放在本机隔离路径 `C:\SPytb-buildw\GITHUB_TOKEN.txt` 临时读取。 |
+| R-8 | **token 绝不写入仓库/提交/包/聊天** | 仅存放在本机隔离路径 `D:\gugechajian-0905\GITHUB_TOKEN.txt` 临时读取。 |
 | R-9 | **临时/杂散文件禁止留源码目录** | 测试脚本、`__pycache__`、`.pyc`、`.pkg` 等不得留在 `D:\sp-YTB下载`。构建产物与临时脚本统一放 `C:\SPytb-buildw\`。 |
 | R-10 | **打包 `--output` 必须用全新不存在的目录** | 打包器拒绝覆盖已存在目录（报 `FileExistsError`）。 |
 | R-11 | **改动必须先在本地验收（`py_compile`/QML校验/单测）再提交** | 跳过验收的发布等于无效发布或破坏既有功能。 |

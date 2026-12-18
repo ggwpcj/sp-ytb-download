@@ -9,15 +9,16 @@
 ## 〇、本次发布前快照（每轮复制一份填写）
 
 ```text
-发布轮次  : v1.38 布局优化（底部任务栏按钮对齐侧栏 + 默认统一画质 720p） ✅ 2026-12 已完成
+发布轮次  : v1.39 预设管理增强、下载队列单排精简与侧栏颜色高亮 ✅ 2026-12 已完成
 插件名称  : sp-YTB下载（sp-ytb-download-v1）
-版本      : 1.38（最低SP版本 3.1 / 插件API版本 24）
-包名      : sp-sp-ytb-download-v1-v1.38.pkg
-sha256    : 87675726a3ed2c4b968ea80876b73b06dcc9a0b2176920307488ca7e4ef19720 ✅
-打包输出  : C:\SPytb-buildw\pkg-v1.38-r1（API 24 打包器，5项校验全过）
-ReleaseTag: v1.38
-Release ID: 484234688
-asset ID  : 888517051 ✅ HASH_MATCH=True
+版本      : 1.39（最低SP版本 3.1 / 插件API版本 24）
+包名      : sp-sp-ytb-download-v1-v1.39.pkg
+sha256    : 7dbe89b2f3540ee813b34cb575a298b083d97cab61b1df1319fb955b291d04be ✅
+打包输出  : C:\SPytb-buildw\pkg-v1.39-r1（API 24 打包器，5项校验全过）
+ReleaseTag: v1.39
+Release ID: 487878042
+asset ID  : 901059270 ✅ HASH_MATCH=True
+源码提交  : 1c9b631
 独立仓库  : https://github.com/ggwpcj/sp-ytb-download
 ```
 
@@ -44,7 +45,7 @@ SP 校验：线上 lists.yaml 的 sha256 == 实际下载的 pkg 文件哈希
 1. Python 3.10+，`python` 可用。
 2. 7-Zip：`C:\Program Files\7-Zip\7z.exe`。
 3. 打包器：`D:\sp-YTB下载\sp-plugin-packager\package_plugin.py`（支持 API 24；已在 `.sp-package-ignore` 与 `.gitignore` 中排除）。
-4. Token：`C:\SPytb-buildw\GITHUB_TOKEN.txt`（敏感，仅临时 remote / API 用，推后立即还原；绝不写入任何文件/提交/包/聊天）。
+4. Token：`D:\gugechajian-0905\GITHUB_TOKEN.txt`（敏感，仅临时 remote / API 用，推后立即还原；绝不写入任何文件/提交/包/聊天）。
 5. 源码目录：`D:\sp-YTB下载`。
 6. 发布仓库：`https://github.com/ggwpcj/sp-ytb-download.git`（独立仓库）。
 7. 本机代理：PowerShell 请求 GitHub API/Raw 需加 `-Proxy "http://127.0.0.1:1081"`，Git 推送需加 `-c http.sslBackend=openssl`。
@@ -73,11 +74,11 @@ python "C:\SPytb-buildw\qmlcheck2.py" "D:\sp-YTB下载\ui\main.qml"
 ```yaml
 - name: sp-YTB下载
   id: sp-ytb-download-v1
-  version: '1.24'
+  version: '1.39'
   api_version: 24
   minimum_sp_version: '3.1'
-  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/vX.Y/sp-sp-ytb-download-v1-vX.Y.pkg
-  sha256: <占位，步骤 8 再填真实哈希>
+  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.39/sp-sp-ytb-download-v1-v1.39.pkg
+  sha256: 7dbe89b2f3540ee813b34cb575a298b083d97cab61b1df1319fb955b291d04be
   author: ggwpcj
   introduction: <本次功能介绍>
 ```
@@ -101,7 +102,7 @@ python "D:\sp-YTB下载\sp-plugin-packager\package_plugin.py" `
 
 ### 步骤 5：上传/替换 GitHub Release asset
 ```powershell
-$token = (Get-Content -LiteralPath "C:\SPytb-buildw\GITHUB_TOKEN.txt" -Raw).Trim()
+$token = (Get-Content -LiteralPath "D:\gugechajian-0905\GITHUB_TOKEN.txt" -Raw).Trim()
 $headers = @{ Authorization = "token $token"; Accept = "application/vnd.github+json" }
 $proxy = "http://127.0.0.1:1081"
 
@@ -137,7 +138,7 @@ Write-Output "HASH_MATCH=$($remote -eq $local)"
 git -C "D:\sp-YTB下载" add .
 git -C "D:\sp-YTB下载" commit -m "<说明>"
 
-$token = (Get-Content -LiteralPath "C:\SPytb-buildw\GITHUB_TOKEN.txt" -Raw).Trim()
+$token = (Get-Content -LiteralPath "D:\gugechajian-0905\GITHUB_TOKEN.txt" -Raw).Trim()
 git -C "D:\sp-YTB下载" remote set-url origin "https://x-access-token:$token@github.com/ggwpcj/sp-ytb-download.git"
 git -C "D:\sp-YTB下载" -c http.sslBackend=openssl push origin main
 git -C "D:\sp-YTB下载" remote set-url origin "https://github.com/ggwpcj/sp-ytb-download.git"
@@ -181,3 +182,4 @@ Invoke-WebRequest -Uri "https://raw.githubusercontent.com/ggwpcj/sp-ytb-download
 ## 五、版本历史
 
 - **v1.24（2026-12 基线）**：新版 SP 原生 QML + Python 视频下载插件（`sp-ytb-download-v1`，最低 SP 版本 `3.1`，API 版本 `24`），支持在线解析优先 + 本地 `yt-dlp`/`qjs` 兜底、按需下载 `ffmpeg` 混流、音轨优先中文/原声、频道预设与播放清单批量解析、SP 公共下载器断点续传与单域名证书隔离信任。
+- **v1.39（2026-12）**：预设管理支持链接单选/多选、拖拽分组、分组置顶与排序、默认折叠及 JSON 合并导入/导出；下载队列改为单排筛选和全部开始/暂停、失败重试、清除已完成；侧栏当前页使用整块颜色高亮。
