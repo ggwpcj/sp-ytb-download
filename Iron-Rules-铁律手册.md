@@ -9,7 +9,7 @@
 | 编号 | 铁律 | 说明/后果 |
 | --- | --- | --- |
 | R-1 | **写完 `lists.yaml` 的 `sha256` 后禁止重打包** | SP 校验线上 `lists.yaml` 的 `sha256` == 实际下载的 `.pkg` 哈希；重打包会导致哈希变化 → SP 校验失败。 |
-| R-2 | **版本号不许擅自递增** | 当前版本 `1.39`（`最低SP版本: '3.1'`、`插件API版本: 24`）。改版本需用户同意；`METADATA.yaml` 与 `lists.yaml` 版本必须一致。已安装过的版本不要同版本号覆盖重发（SP 可能判定“无需更新”）。 |
+| R-2 | **版本号不许擅自递增** | 当前版本 `1.40`（`最低SP版本: '3.1'`、`插件API版本: 24`）。改版本需用户同意；`METADATA.yaml` 与 `lists.yaml` 版本必须一致。已安装过的版本不要同版本号覆盖重发（SP 可能判定“无需更新”）。 |
 | R-3 | **`sha256` 一律小写** | `lists.yaml` 写大写哈希可能导致 SP 校验不匹配。 |
 | R-4 | **严禁把 `bin/` 二进制文件打入 `.pkg` 或提交 Git** | `yt-dlp.exe`、`qjs.exe`、`ffmpeg.exe` 体积大且由 SP 在运行时按 `local_resolver.py` 清单按需下载并校验 SHA-256。必须保留 `.sp-package-ignore` 中的 `bin`。 |
 | R-5 | **本地组件版本与 SHA-256 必须锁定** | `worker/local_resolver.py` 中的 `YTDLP_VERSION`、`QUICKJS_VERSION`、`FFMPEG_REVISION` 及 `ASSETS`/`FFMPEG_ASSETS` 摘要不得使用未校验的动态远程脚本或运行时自更新。 |

@@ -9,16 +9,16 @@
 ## 〇、本次发布前快照（每轮复制一份填写）
 
 ```text
-发布轮次  : v1.39 预设管理增强、下载队列单排精简与侧栏颜色高亮 ✅ 2026-12 已完成
+发布轮次  : v1.40 修复预设已保存链接加载为空 ✅ 2026-12 已完成
 插件名称  : sp-YTB下载（sp-ytb-download-v1）
-版本      : 1.39（最低SP版本 3.1 / 插件API版本 24）
-包名      : sp-sp-ytb-download-v1-v1.39.pkg
-sha256    : 7dbe89b2f3540ee813b34cb575a298b083d97cab61b1df1319fb955b291d04be ✅
-打包输出  : C:\SPytb-buildw\pkg-v1.39-r1（API 24 打包器，5项校验全过）
-ReleaseTag: v1.39
-Release ID: 487878042
-asset ID  : 901059270 ✅ HASH_MATCH=True
-源码提交  : 1c9b631
+版本      : 1.40（最低SP版本 3.1 / 插件API版本 24）
+包名      : sp-sp-ytb-download-v1-v1.40.pkg
+sha256    : ba228ce44df5b872bc08a51bb037d4e0e5620800abbcb578b166082019d26677 ✅
+打包输出  : C:\SPytb-buildw\pkg-v1.40-r1（API 24 打包器，5项校验全过）
+ReleaseTag: v1.40
+Release ID: 487904493
+asset ID  : 901146292 ✅ HASH_MATCH=True
+源码提交  : <回填>
 独立仓库  : https://github.com/ggwpcj/sp-ytb-download
 ```
 
@@ -74,11 +74,11 @@ python "C:\SPytb-buildw\qmlcheck2.py" "D:\sp-YTB下载\ui\main.qml"
 ```yaml
 - name: sp-YTB下载
   id: sp-ytb-download-v1
-  version: '1.39'
+  version: '1.40'
   api_version: 24
   minimum_sp_version: '3.1'
-  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.39/sp-sp-ytb-download-v1-v1.39.pkg
-  sha256: 7dbe89b2f3540ee813b34cb575a298b083d97cab61b1df1319fb955b291d04be
+  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.40/sp-sp-ytb-download-v1-v1.40.pkg
+  sha256: ba228ce44df5b872bc08a51bb037d4e0e5620800abbcb578b166082019d26677
   author: ggwpcj
   introduction: <本次功能介绍>
 ```
@@ -183,3 +183,4 @@ Invoke-WebRequest -Uri "https://raw.githubusercontent.com/ggwpcj/sp-ytb-download
 
 - **v1.24（2026-12 基线）**：新版 SP 原生 QML + Python 视频下载插件（`sp-ytb-download-v1`，最低 SP 版本 `3.1`，API 版本 `24`），支持在线解析优先 + 本地 `yt-dlp`/`qjs` 兜底、按需下载 `ffmpeg` 混流、音轨优先中文/原声、频道预设与播放清单批量解析、SP 公共下载器断点续传与单域名证书隔离信任。
 - **v1.39（2026-12）**：预设管理支持链接单选/多选、拖拽分组、分组置顶与排序、默认折叠及 JSON 合并导入/导出；下载队列改为单排筛选和全部开始/暂停、失败重试、清除已完成；侧栏当前页使用整块颜色高亮。
+- **v1.40（2026-12）**：修复 SP `QVariantList` 被 `Array.isArray` 误判为空数组，导致已保存预设链接不显示的问题；改为按列表长度和索引读取，保留原有分组及链接数据。

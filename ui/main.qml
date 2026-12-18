@@ -63,9 +63,14 @@ PluginWorkspacePage {
     property string channelErrorText: ""
     property var channelPresets: {
         const stored = spPlugin.get("channelPresets", [])
-        const saved = Array.isArray(stored) ? stored : []
-        return Array.from(saved, entry => entry && entry.kind === "group"
+        const saved = []
+        const count = stored && stored.length !== undefined ? Number(stored.length) : 0
+        for (let i = 0; i < count; ++i) {
+            const entry = stored[i]
+            saved.push(entry && entry.kind === "group"
                        ? Object.assign({}, entry, {expanded: false}) : entry)
+        }
+        return saved
     }
     property var presetResolvedVideos: spPlugin.get("presetResolvedVideos", ({})) || ({})
     property string playlistPresetUrl: ""
