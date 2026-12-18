@@ -49,6 +49,8 @@ PluginWorkspacePage {
         {"label": "240p", "height": 240}, {"label": "144p", "height": 144}
     ]
     property string pendingDirectoryId: ""
+    property string pendingPresetDirectoryId: ""
+    property string pendingPresetFileId: ""
     property int nextTaskNumber: 0
     property string playlistRequestId: ""
     property string playlistRequestRoute: ""
@@ -59,7 +61,12 @@ PluginWorkspacePage {
     property string channelRequestRoute: ""
     property string channelStatus: ""
     property string channelErrorText: ""
-    property var channelPresets: spPlugin.get("channelPresets", []) || []
+    property var channelPresets: {
+        const stored = spPlugin.get("channelPresets", [])
+        const saved = Array.isArray(stored) ? stored : []
+        return Array.from(saved, entry => entry && entry.kind === "group"
+                       ? Object.assign({}, entry, {expanded: false}) : entry)
+    }
     property var presetResolvedVideos: spPlugin.get("presetResolvedVideos", ({})) || ({})
     property string playlistPresetUrl: ""
     property string playlistSourceUrl: ""
@@ -2149,6 +2156,38 @@ PluginWorkspacePage {
                 root.setSaveDirectory(root.saveDirectoryPath, result.home)
             return
         }
+        if (kind === "export_presets") {
+            root.statusText = "预设已导出：" + String((result || {}).path || "")
+            return
+        }
+        if (kind === "import_presets") {
+            const imported = root.presetStore.mergeImported((result || {}).entries || [])
+            if (!imported.success) {
+                root.statusText = "导入失败，无法保存合并后的预设"
+                return
+            }
+            const savedResolved = root.presetResolvedVideos || ({})
+            const mergedResolved = Object.assign({}, savedResolved)
+            let resolvedAdded = 0
+            const incomingResolved = (result || {}).resolved || ({})
+            for (const key of Object.keys(incomingResolved)) {
+                if (!Object.prototype.hasOwnProperty.call(mergedResolved, key)) {
+                    mergedResolved[key] = incomingResolved[key]
+                    ++resolvedAdded
+                }
+            }
+            if (resolvedAdded > 0) {
+                root.presetResolvedVideos = mergedResolved
+                if (!root.spPlugin.set("presetResolvedVideos", mergedResolved)) {
+                    root.statusText = "预设已合并，但解析缓存保存失败"
+                    return
+                }
+            }
+            root.statusText = "导入合并完成：新增 " + imported.groupsAdded + " 个分组、"
+                    + imported.linksAdded + " 条链接；重复 " + imported.duplicates
+                    + " 条、无效 " + imported.invalid + " 条、超出上限 " + imported.limited + " 条"
+            return
+        }
         const index = root.taskIndex(taskId)
         if (index < 0)
             return
@@ -2454,6 +2493,25 @@ PluginWorkspacePage {
         }
     }
 
+    function choosePresetExportDirectory() {
+        if (root.pendingPresetDirectoryId.length)
+            return
+        root.pendingPresetDirectoryId = String(root.spPlugin.chooseDirectory(
+                                                   "选择预设导出目录", "") || "")
+        if (!root.pendingPresetDirectoryId.length)
+            root.statusText = "无法打开预设导出目录选择窗口"
+    }
+
+    function choosePresetImportFile() {
+        if (root.pendingPresetFileId.length)
+            return
+        root.pendingPresetFileId = String(root.spPlugin.chooseFiles(
+                                              "选择要导入的预设文件",
+                                              "JSON 文件 (*.json)", false) || "")
+        if (!root.pendingPresetFileId.length)
+            root.statusText = "无法打开预设文件选择窗口"
+    }
+
     Timer {
         id: progressScheduler
         interval: 2500
@@ -2472,6 +2530,11 @@ PluginWorkspacePage {
             delete pending[requestId]
             root.backendRequests = pending
             if (!response || !response.ok) {
+                if (owner.kind === "export_presets" || owner.kind === "import_presets") {
+                    root.statusText = String((response && response.error) || "预设导入/导出失败")
+                    root.spPlugin.log("YTB 预设操作失败：" + root.statusText)
+                    return
+                }
                 root.failAction(String(owner.taskId || ""), String(owner.kind || ""),
                                 String((response && response.error) || "后台处理失败"))
                 return
@@ -2517,12 +2580,39 @@ PluginWorkspacePage {
         }
 
         function onDirectorySelected(requestId, path, completed) {
+            if (requestId === root.pendingPresetDirectoryId) {
+                root.pendingPresetDirectoryId = ""
+                if (!completed || !String(path || "").length)
+                    return
+                const submitted = root.runWorker("", "export_presets", "export_presets", {
+                    "directory": String(path),
+                    "entries": root.channelPresets,
+                    "resolved": root.presetResolvedVideos
+                })
+                if (!submitted)
+                    root.statusText = "无法启动预设导出"
+                return
+            }
             if (requestId !== root.pendingDirectoryId)
                 return
             root.pendingDirectoryId = ""
             if (!completed || !String(path || "").length)
                 return
             root.setSaveDirectory(path)
+        }
+
+        function onFilesSelected(requestId, paths, completed) {
+            if (requestId !== root.pendingPresetFileId)
+                return
+            root.pendingPresetFileId = ""
+            const selectedPaths = Array.isArray(paths) ? paths : []
+            if (!completed || !selectedPaths.length || !String(selectedPaths[0] || "").length)
+                return
+            const submitted = root.runWorker("", "import_presets", "import_presets", {
+                "path": String(selectedPaths[0])
+            })
+            if (!submitted)
+                root.statusText = "无法启动预设导入"
         }
 
         function onDownloadStarted(requestId, response) {
@@ -2630,6 +2720,8 @@ PluginWorkspacePage {
                 copyTextProvider: function(text) { return root.spPlugin.copyText(text) }
                 onParsePresetRequested: function(url) { root.openPresetUrl(url) }
                 onStatusMessage: function(message) { root.statusText = message }
+                onExportRequested: root.choosePresetExportDirectory()
+                onImportRequested: root.choosePresetImportFile()
             }
 
             DownloadQueuePanel {

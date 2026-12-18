@@ -45,18 +45,10 @@ Rectangle {
                 width: parent.width
                 height: PluginTheme.controlHeight + PluginTheme.dp(4)
                 radius: PluginTheme.dp(4)
-                color: active ? PluginTheme.field
-                              : (navMouse.containsMouse ? Qt.rgba(PluginTheme.text.r, PluginTheme.text.g, PluginTheme.text.b, 0.06) : "transparent")
-                border.color: active ? PluginTheme.border : "transparent"
+                color: active ? Qt.rgba(0.18, 0.48, 0.88, 0.30)
+                              : (navMouse.containsMouse ? Qt.rgba(0.18, 0.48, 0.88, 0.10) : "transparent")
+                border.color: "transparent"
                 border.width: PluginTheme.physicalPixel
-
-                Rectangle {
-                    visible: navItem.active
-                    anchors { left: parent.left; top: parent.top; bottom: parent.bottom; margins: PluginTheme.dp(4) }
-                    width: PluginTheme.dp(3)
-                    radius: width / 2
-                    color: PluginTheme.text
-                }
 
                 Row {
                     anchors.fill: parent

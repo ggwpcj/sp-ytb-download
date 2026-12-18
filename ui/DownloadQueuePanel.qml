@@ -9,7 +9,7 @@ Item {
     objectName: "ytbDownloadQueuePanel"
 
     required property var hostPage
-    property string statusFilter: "all" // all | active | paused | completed | failed
+    property string statusFilter: "active"
     property int queueRevision: 0
 
     readonly property var queueSummary: {
@@ -43,7 +43,7 @@ Item {
             if (task.inQueue !== true)
                 continue
             const cat = root.hostPage.queueItemCategory(task)
-            if (root.statusFilter === "all" || root.statusFilter === cat) {
+            if (root.statusFilter === cat) {
                 rows.push(root.hostPage.taskSnapshot(i))
             }
         }
@@ -51,28 +51,32 @@ Item {
     }
 
     readonly property var filterTabs: [
-        {"key": "all", "label": "全部", "count": root.queueSummary.total},
-        {"key": "active", "label": "进行中", "count": root.queueSummary.active},
-        {"key": "paused", "label": "已暂停", "count": root.queueSummary.paused},
-        {"key": "completed", "label": "已完成", "count": root.queueSummary.completed},
-        {"key": "failed", "label": "失败", "count": root.queueSummary.failed}
+        {"key": "active", "label": "正在下载", "count": root.queueSummary.active},
+        {"key": "failed", "label": "下载失败", "count": root.queueSummary.failed}
     ]
 
     Column {
         anchors.fill: parent
         spacing: PluginTheme.dp(8)
 
-        // 顶部状态筛选与全局队列控制
-        Row {
+        Flickable {
             id: queueFilterBar
             width: parent.width
             height: PluginTheme.controlHeight
-            spacing: PluginTheme.dp(6)
+            contentWidth: queueToolbarRow.implicitWidth
+            contentHeight: height
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+
+            ScrollBar.horizontal: AppScrollBar {
+                policy: queueToolbarRow.implicitWidth > queueFilterBar.width
+                        ? ScrollBar.AsNeeded : ScrollBar.AlwaysOff
+            }
 
             Row {
-                id: filterRow
+                id: queueToolbarRow
                 height: parent.height
-                spacing: PluginTheme.dp(4)
+                spacing: PluginTheme.dp(5)
 
                 Repeater {
                     model: root.filterTabs
@@ -84,73 +88,74 @@ Item {
                         primary: selected
                         outlineGhost: !selected
                         minWidth: 0
-                        horizontalPadding: PluginTheme.dp(8)
+                        horizontalPadding: PluginTheme.dp(6)
                         onClicked: root.statusFilter = String(modelData.key)
                     }
                 }
-            }
-        }
 
-        Row {
-            id: queueActionBar
-            width: parent.width
-            height: PluginTheme.controlHeight
-            spacing: PluginTheme.dp(6)
+                Rectangle {
+                    width: PluginTheme.physicalPixel
+                    height: PluginTheme.dp(22)
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: PluginTheme.border
+                }
 
-            AppButton {
-                height: parent.height
-                text: "全部暂停"
-                outlineGhost: true
-                enabled: root.queueSummary.active > 0
-                horizontalPadding: PluginTheme.dp(8)
-                onClicked: root.hostPage.pauseAllQueuedDownloads()
-            }
+                AppButton {
+                    objectName: "ytbStartAllQueuedButton"
+                    height: parent.height
+                    text: "全部开始"
+                    outlineGhost: true
+                    enabled: root.queueSummary.paused > 0
+                    horizontalPadding: PluginTheme.dp(6)
+                    onClicked: root.hostPage.resumeAllQueuedDownloads()
+                }
 
-            AppButton {
-                height: parent.height
-                text: "全部恢复"
-                outlineGhost: true
-                enabled: root.queueSummary.paused > 0
-                horizontalPadding: PluginTheme.dp(8)
-                onClicked: root.hostPage.resumeAllQueuedDownloads()
-            }
+                AppButton {
+                    objectName: "ytbPauseAllQueuedButton"
+                    height: parent.height
+                    text: "全部暂停"
+                    outlineGhost: true
+                    enabled: root.queueSummary.active > 0
+                    horizontalPadding: PluginTheme.dp(6)
+                    onClicked: root.hostPage.pauseAllQueuedDownloads()
+                }
 
-            AppButton {
-                height: parent.height
-                text: "失败重试"
-                outlineGhost: true
-                enabled: root.queueSummary.failed > 0
-                horizontalPadding: PluginTheme.dp(8)
-                onClicked: root.hostPage.retryAllFailedQueuedDownloads()
-            }
+                AppButton {
+                    objectName: "ytbRetryFailedQueuedButton"
+                    height: parent.height
+                    text: "失败重试"
+                    outlineGhost: true
+                    enabled: root.queueSummary.failed > 0
+                    horizontalPadding: PluginTheme.dp(6)
+                    onClicked: root.hostPage.retryAllFailedQueuedDownloads()
+                }
 
-            AppButton {
-                objectName: "ytbClearCompletedButton"
-                height: parent.height
-                text: "清除已完成"
-                outlineGhost: true
-                enabled: root.queueSummary.completed > 0
-                horizontalPadding: PluginTheme.dp(8)
-                onClicked: root.hostPage.clearCompletedQueueTasks()
-            }
+                AppButton {
+                    objectName: "ytbClearCompletedButton"
+                    height: parent.height
+                    text: "清除已完成"
+                    outlineGhost: true
+                    enabled: root.queueSummary.completed > 0
+                    horizontalPadding: PluginTheme.dp(6)
+                    onClicked: clearCompletedDialog.open()
+                }
 
-            Text {
-                width: Math.max(0, parent.width - x)
-                height: parent.height
-                text: "最大并发: " + root.hostPage.maxConcurrentDownloads
-                color: PluginTheme.mutedText
-                font.family: PluginTheme.fontFamily
-                font.pixelSize: Math.max(11, PluginTheme.controlFontSize - 1)
-                horizontalAlignment: Text.AlignRight
-                verticalAlignment: Text.AlignVCenter
-                elide: Text.ElideRight
+                Text {
+                    height: parent.height
+                    text: "最大并发: " + root.hostPage.maxConcurrentDownloads
+                    color: PluginTheme.mutedText
+                    font.family: PluginTheme.fontFamily
+                    font.pixelSize: Math.max(11, PluginTheme.controlFontSize - 1)
+                    verticalAlignment: Text.AlignVCenter
+                    elide: Text.ElideRight
+                }
             }
         }
 
         // 队列列表（沿用现版 YtbTaskCard 视频卡片样式：封面 + 标题 + 画质 + 字幕 + 进度条 + 状态 + 控制按钮）
         Item {
             width: parent.width
-            height: Math.max(0, parent.height - queueFilterBar.height - queueActionBar.height - PluginTheme.dp(16))
+            height: Math.max(0, parent.height - queueFilterBar.height - parent.spacing)
 
             ListView {
                 id: queueListView
@@ -231,6 +236,65 @@ Item {
                 color: PluginTheme.mutedText
                 font.family: PluginTheme.fontFamily
                 font.pixelSize: PluginTheme.controlFontSize
+            }
+        }
+    }
+
+    Popup {
+        id: clearCompletedDialog
+        modal: true
+        closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+        x: Math.round((root.width - width) / 2)
+        y: Math.round((root.height - height) / 2)
+        width: Math.min(root.width - PluginTheme.dp(24), PluginTheme.dp(360))
+        padding: PluginTheme.dp(14)
+
+        background: Rectangle {
+            color: PluginTheme.surface
+            border.color: PluginTheme.border
+            border.width: PluginTheme.physicalPixel
+            radius: PluginTheme.dp(8)
+        }
+
+        Column {
+            width: parent.width
+            spacing: PluginTheme.dp(10)
+
+            Text {
+                text: "清除已完成任务？"
+                color: PluginTheme.text
+                font.family: PluginTheme.fontFamily
+                font.pixelSize: PluginTheme.controlFontSize + 1
+                font.bold: true
+            }
+
+            Text {
+                width: parent.width
+                text: "只清除队列记录，不会删除本地已下载文件。"
+                color: PluginTheme.mutedText
+                font.family: PluginTheme.fontFamily
+                font.pixelSize: PluginTheme.controlFontSize
+                wrapMode: Text.WordWrap
+            }
+
+            Row {
+                anchors.right: parent.right
+                spacing: PluginTheme.dp(8)
+
+                AppButton {
+                    text: "取消"
+                    outlineGhost: true
+                    onClicked: clearCompletedDialog.close()
+                }
+
+                AppButton {
+                    text: "确认清除"
+                    primary: true
+                    onClicked: {
+                        root.hostPage.clearCompletedQueueTasks()
+                        clearCompletedDialog.close()
+                    }
+                }
             }
         }
     }

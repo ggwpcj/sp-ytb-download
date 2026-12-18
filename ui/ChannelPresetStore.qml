@@ -81,7 +81,8 @@ QtObject {
         let serial = Date.now()
         while (root.entries.some(entry => entry.id === "group-" + serial))
             ++serial
-        return root.commit(root.entries.concat([{id: "group-" + serial, kind: "group", name: trimmed, expanded: true}]))
+        return root.commit([{id: "group-" + serial, kind: "group", name: trimmed, expanded: false}]
+                           .concat(root.entries))
     }
 
     function update(id, patch) {
@@ -168,6 +169,127 @@ QtObject {
         return root.commit(next)
     }
 
+    function moveManyToGroup(ids, groupId) {
+        const selected = new Set(Array.from(ids || []).map(id => String(id || "")))
+        if (!selected.size || (groupId && !root.entries.some(item =>
+                item.id === groupId && item.kind === "group")))
+            return false
+        let moved = 0
+        const next = root.entries.map(entry => {
+            if (entry.kind === "group" || !selected.has(String(entry.url || "")))
+                return entry
+            ++moved
+            return Object.assign({}, entry, {parent: groupId || ""})
+        })
+        if (!moved)
+            return false
+        if (groupId) {
+            const groupIndex = next.findIndex(entry => entry.id === groupId)
+            next[groupIndex] = Object.assign({}, next[groupIndex], {expanded: true})
+        }
+        return root.commit(next)
+    }
+
+    function removeMany(ids) {
+        const selected = new Set(Array.from(ids || []).map(id => String(id || "")))
+        const next = root.entries.filter(entry =>
+            entry.kind === "group" || !selected.has(String(entry.url || "")))
+        return next.length !== root.entries.length && root.commit(next)
+    }
+
+    function mergeImported(importedEntries) {
+        const result = {success: false, groupsAdded: 0, linksAdded: 0, duplicates: 0, invalid: 0, limited: 0}
+        if (!Array.isArray(importedEntries))
+            return result
+
+        const next = root.entries.slice()
+        const groupsByName = new Map()
+        const knownUrls = new Set()
+        const importedGroupIds = new Map()
+        for (const entry of next) {
+            if (entry.kind === "group") {
+                const nameKey = String(entry.name || "").trim().toLowerCase()
+                if (nameKey && !groupsByName.has(nameKey))
+                    groupsByName.set(nameKey, String(entry.id || ""))
+            } else if (entry.url) {
+                knownUrls.add(String(entry.url))
+            }
+        }
+
+        let serial = Date.now()
+        const uniqueGroupId = function() {
+            let id = "group-" + serial++
+            while (next.some(entry => entry.id === id))
+                id = "group-" + serial++
+            return id
+        }
+
+        for (const source of importedEntries) {
+            if (!source || typeof source !== "object" || source.kind !== "group")
+                continue
+            const name = String(source.name || "").trim()
+            const sourceId = String(source.id || "")
+            if (!name) {
+                ++result.invalid
+                continue
+            }
+            const nameKey = name.toLowerCase()
+            let groupId = groupsByName.get(nameKey) || ""
+            if (!groupId && next.filter(entry => entry.kind === "group").length < 64
+                    && next.length < 2048) {
+                groupId = uniqueGroupId()
+                next.push({id: groupId, kind: "group", name: name, expanded: false})
+                groupsByName.set(nameKey, groupId)
+                ++result.groupsAdded
+            } else if (!groupId) {
+                ++result.limited
+            }
+            if (sourceId && groupId)
+                importedGroupIds.set(sourceId, groupId)
+        }
+
+        for (const source of importedEntries) {
+            if (!source || typeof source !== "object" || source.kind === "group")
+                continue
+            const rawUrl = String(source.url || "").trim()
+            const url = ChannelInput.favoriteUrl([rawUrl])
+            if (!url) {
+                ++result.invalid
+                continue
+            }
+            if (knownUrls.has(url)) {
+                ++result.duplicates
+                continue
+            }
+            if (next.length >= 2048) {
+                ++result.limited
+                continue
+            }
+            const entry = Object.assign({}, source, {
+                url: url,
+                alias: String(source.alias || "").trim(),
+                rows: Array.isArray(source.rows) ? source.rows : []
+            })
+            delete entry.id
+            delete entry.kind
+            const sourceParent = String(source.parent || "")
+            const parent = importedGroupIds.get(sourceParent)
+                    || (next.some(item => item.id === sourceParent && item.kind === "group")
+                        ? sourceParent : "")
+            if (parent)
+                entry.parent = parent
+            else
+                delete entry.parent
+            knownUrls.add(url)
+            next.push(entry)
+            ++result.linksAdded
+        }
+
+        const added = result.groupsAdded + result.linksAdded
+        result.success = added === 0 || root.commit(next)
+        return result
+    }
+
     function moveStep(id, direction) {
         const next = root.entries.slice()
         const index = next.findIndex(entry => (entry.id || entry.url) === id)
@@ -175,7 +297,8 @@ QtObject {
             return false
         const current = next[index]
         const sameParent = function(item) {
-            return String(item.parent || "") === String(current.parent || "")
+            return (item.kind === "group") === (current.kind === "group")
+                    && String(item.parent || "") === String(current.parent || "")
         }
         let target = -1
         if (direction < 0) {

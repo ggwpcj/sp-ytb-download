@@ -44,7 +44,7 @@ SP 校验：线上 lists.yaml 的 sha256 == 实际下载的 pkg 文件哈希
 1. Python 3.10+，`python` 可用。
 2. 7-Zip：`C:\Program Files\7-Zip\7z.exe`。
 3. 打包器：`D:\sp-YTB下载\sp-plugin-packager\package_plugin.py`（支持 API 24；已在 `.sp-package-ignore` 与 `.gitignore` 中排除）。
-4. Token：`D:\gugechajian-0905\GITHUB_TOKEN.txt`（敏感，仅临时 remote / API 用，推后立即还原；绝不写入任何文件/提交/包/聊天）。
+4. Token：`C:\SPytb-buildw\GITHUB_TOKEN.txt`（敏感，仅临时 remote / API 用，推后立即还原；绝不写入任何文件/提交/包/聊天）。
 5. 源码目录：`D:\sp-YTB下载`。
 6. 发布仓库：`https://github.com/ggwpcj/sp-ytb-download.git`（独立仓库）。
 7. 本机代理：PowerShell 请求 GitHub API/Raw 需加 `-Proxy "http://127.0.0.1:1081"`，Git 推送需加 `-c http.sslBackend=openssl`。
@@ -101,7 +101,7 @@ python "D:\sp-YTB下载\sp-plugin-packager\package_plugin.py" `
 
 ### 步骤 5：上传/替换 GitHub Release asset
 ```powershell
-$token = (Get-Content -LiteralPath "D:\gugechajian-0905\GITHUB_TOKEN.txt" -Raw).Trim()
+$token = (Get-Content -LiteralPath "C:\SPytb-buildw\GITHUB_TOKEN.txt" -Raw).Trim()
 $headers = @{ Authorization = "token $token"; Accept = "application/vnd.github+json" }
 $proxy = "http://127.0.0.1:1081"
 
@@ -137,7 +137,7 @@ Write-Output "HASH_MATCH=$($remote -eq $local)"
 git -C "D:\sp-YTB下载" add .
 git -C "D:\sp-YTB下载" commit -m "<说明>"
 
-$token = (Get-Content -LiteralPath "D:\gugechajian-0905\GITHUB_TOKEN.txt" -Raw).Trim()
+$token = (Get-Content -LiteralPath "C:\SPytb-buildw\GITHUB_TOKEN.txt" -Raw).Trim()
 git -C "D:\sp-YTB下载" remote set-url origin "https://x-access-token:$token@github.com/ggwpcj/sp-ytb-download.git"
 git -C "D:\sp-YTB下载" -c http.sslBackend=openssl push origin main
 git -C "D:\sp-YTB下载" remote set-url origin "https://github.com/ggwpcj/sp-ytb-download.git"

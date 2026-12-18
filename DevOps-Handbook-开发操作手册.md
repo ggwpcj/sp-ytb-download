@@ -4,7 +4,7 @@
 > **每次动代码前必须先读本手册**，按「三、完整开发步骤」逐步执行；严禁凭记忆/猜测修改，以免破坏既有功能。
 > 部署（打包/上传/发版）见《上传部署手册 Deploy-Handbook-上传部署手册.md》；失败教训与铁律见《铁律手册 Iron-Rules-铁律手册.md》。
 
-**版本基线**：当前插件版本 `1.24`（插件 ID：`sp-ytb-download-v1`，最低 SP 版本：`3.1`，插件 API 版本：`24`）。
+**版本基线**：当前发布目标为 `1.39`（插件 ID：`sp-ytb-download-v1`，最低 SP 版本：`3.1`，插件 API 版本：`24`）。
 
 ---
 
@@ -12,10 +12,13 @@
 
 | 文件 | 作用 |
 | --- | --- |
-| `METADATA.yaml` | 插件元数据（插件ID `sp-ytb-download-v1` / 名称 `sp-YTB下载` / 版本 `1.24` / API版本 `24` / `bin/` 执行程序清单） |
+| `METADATA.yaml` | 插件元数据（插件ID `sp-ytb-download-v1` / 名称 `sp-YTB下载` / 版本 `1.39` / API版本 `24` / `bin/` 执行程序清单） |
 | `README.md` | 插件功能说明与行为契约 |
 | `.sp-package-ignore` | 打包忽略规则（排除 `bin`，首次使用时按需下载） |
 | `ui/main.qml` | 主界面、任务队列管理、批量解析队列、代理线路与统一画质控制 |
+| `ui/DownloadQueuePanel.qml` | 下载队列筛选、全局队列操作和下载任务列表 |
+| `ui/PresetManagerPanel.qml` | 预设列表、选择/拖拽、分组管理与导入导出操作 |
+| `ui/SideNavRail.qml` | 主界面侧栏导航与当前页面高亮 |
 | `ui/YtbTaskCard.qml` | 单条下载任务卡片（勾选、画质/字幕/语言选择、进度与状态展示、原地重解析） |
 | `ui/LocalResolverController.qml` | 本地解析控制器（按需检查/下载 `yt-dlp`、`qjs`、`ffmpeg`，驱动本地进程解析与频道/清单解析） |
 | `ui/LocalMediaDownload.qml` | 分离音视频下载与本地 FFmpeg 混流控制器 |
@@ -147,6 +150,10 @@ git -C "D:\sp-YTB下载" commit -m "<功能说明>"
 
 ### v1.24（基线）—— 专属手册初始化
 - 内容：将原有开发、部署、上传与铁律手册统一迁移并定制为 `sp-YTB下载`（`sp-ytb-download-v1`）专属手册，源码路径统一为 `D:\sp-YTB下载`，构建产物目录统一为 `C:\SPytb-buildw`。
+
+### v1.39（待发布）—— 预设管理与队列工具栏精简
+- 内容：预设支持单选/多选、拖拽分组、分组排序和 JSON 合并导入/导出；下载队列改为单排筛选与批量操作；侧栏当前页改用整块颜色高亮。
+- 验收：QML 解析与插件打包器契约校验通过后再发布；SP 内交互仍需安装后实测。
 
 ---
 

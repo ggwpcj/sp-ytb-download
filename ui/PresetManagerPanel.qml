@@ -14,14 +14,21 @@ Item {
     property var copyTextProvider: function(text) { return false }
 
     property string searchQuery: ""
-    property string selectedRowId: ""
+    property var selectedRowIds: []
+    property string selectionAnchorId: ""
+    property string draggedLinkId: ""
     property var contextRow: ({})
 
     signal parsePresetRequested(string url)
     signal statusMessage(string message)
+    signal exportRequested()
+    signal importRequested()
 
     function buildLinkMenuActions(row) {
         const currentParent = String(row.parent || "")
+        const rowUrl = String(row.url || "")
+        const selectedIds = root.selectedRowIds.indexOf(rowUrl) >= 0
+                ? root.selectedRowIds.slice() : [rowUrl]
         const groups = root.presetStore ? (root.presetStore.groups || []) : []
         const moveChildren = [
             {"text": "移出分组（放到顶层）", "action": "move_group:", "available": currentParent.length > 0}
@@ -35,7 +42,7 @@ Item {
                 "available": currentParent !== gid
             })
         }
-        return [
+        const actions = [
             {"text": "立即解析", "action": "parse", "available": true},
             {"text": "重命名 / 设置别名", "action": "rename_link", "available": true},
             {"text": "修改 / 编辑链接", "action": "edit_link", "available": true},
@@ -45,11 +52,29 @@ Item {
                 {"text": "置顶", "action": "move_top", "available": true},
                 {"text": "上移一位", "action": "move_up", "available": true},
                 {"text": "下移一位", "action": "move_down", "available": true}
-            ]},
+            ]}
+        ]
+        if (selectedIds.length > 1) {
+            const batchMoveChildren = [
+                {"text": "移出分组（放到顶层）", "action": "batch_move_group:", "available": true}
+            ]
+            for (let i = 0; i < groups.length; ++i) {
+                const group = groups[i]
+                batchMoveChildren.push({
+                    "text": String(group.name || "未命名分组"),
+                    "action": "batch_move_group:" + String(group.id || ""),
+                    "available": true
+                })
+            }
+            actions.push({"text": "批量移动 " + selectedIds.length + " 条链接", "children": batchMoveChildren})
+        }
+        actions.push(
             {"separator": true},
             {"text": "复制链接", "action": "copy_link", "available": true},
-            {"text": "删除", "action": "delete_link", "available": true}
-        ]
+            {"text": selectedIds.length > 1 ? "删除选中的 " + selectedIds.length + " 条链接" : "删除",
+             "action": selectedIds.length > 1 ? "delete_selected" : "delete_link", "available": true}
+        )
+        return actions
     }
 
     function buildGroupMenuActions(row) {
@@ -58,6 +83,7 @@ Item {
             {"text": "重命名分组", "action": "rename_group", "available": true},
             {"text": row.expanded ? "折叠分组" : "展开分组", "action": "toggle_group", "available": true},
             {"text": "分组排序", "children": [
+                {"text": "置顶分组", "action": "move_top", "available": true},
                 {"text": "上移分组", "action": "move_up", "available": true},
                 {"text": "下移分组", "action": "move_down", "available": true}
             ]},
@@ -83,6 +109,14 @@ Item {
         } else if (action.indexOf("move_group:") === 0) {
             const targetGroup = action.slice("move_group:".length)
             root.presetStore.moveToGroup(url, targetGroup)
+        } else if (action.indexOf("batch_move_group:") === 0) {
+            const targetGroup = action.slice("batch_move_group:".length)
+            const selectedIds = root.selectedRowIds.indexOf(url) >= 0
+                    ? root.selectedRowIds.slice() : [url]
+            if (root.presetStore.moveManyToGroup(selectedIds, targetGroup)) {
+                root.selectedRowIds = []
+                root.statusMessage("已批量移动预设链接")
+            }
         } else if (action === "move_top") {
             root.presetStore.moveToTop(id)
         } else if (action === "move_up") {
@@ -94,7 +128,15 @@ Item {
             root.statusMessage("已复制预设链接")
         } else if (action === "delete_link") {
             root.presetStore.remove(url)
+            root.selectedRowIds = root.selectedRowIds.filter(item => item !== url)
             root.statusMessage("已删除预设链接")
+        } else if (action === "delete_selected") {
+            const selectedIds = root.selectedRowIds.indexOf(url) >= 0
+                    ? root.selectedRowIds.slice() : [url]
+            if (root.presetStore.removeMany(selectedIds)) {
+                root.selectedRowIds = []
+                root.statusMessage("已删除选中的预设链接")
+            }
         } else if (action === "add_to_group") {
             root.openAddLinkDialog(id)
         } else if (action === "rename_group") {
@@ -104,6 +146,46 @@ Item {
         } else if (action === "delete_group") {
             root.presetStore.remove(id)
             root.statusMessage("已删除分组，组内链接已保留到顶层")
+        }
+    }
+
+    function selectLinkRow(id, modifiers) {
+        const selected = root.selectedRowIds.slice()
+        const ctrl = (modifiers & Qt.ControlModifier) !== 0
+                || (modifiers & Qt.MetaModifier) !== 0
+        const shift = (modifiers & Qt.ShiftModifier) !== 0
+        if (shift) {
+            const visibleIds = root.displayRows
+                    .filter(row => String(row.kind || "link") !== "group")
+                    .map(row => String(row.url || ""))
+            let anchorIndex = visibleIds.indexOf(root.selectionAnchorId)
+            const targetIndex = visibleIds.indexOf(id)
+            if (targetIndex >= 0) {
+                if (anchorIndex < 0)
+                    anchorIndex = targetIndex
+                root.selectedRowIds = visibleIds.slice(
+                    Math.min(anchorIndex, targetIndex), Math.max(anchorIndex, targetIndex) + 1)
+            }
+        } else if (ctrl) {
+            const index = selected.indexOf(id)
+            if (index >= 0)
+                selected.splice(index, 1)
+            else
+                selected.push(id)
+            root.selectedRowIds = selected
+            root.selectionAnchorId = id
+        } else {
+            root.selectedRowIds = [id]
+            root.selectionAnchorId = id
+        }
+    }
+
+    function moveDraggedLinks(linkId, groupId) {
+        const selectedIds = root.selectedRowIds.indexOf(linkId) >= 0
+                ? root.selectedRowIds.slice() : [linkId]
+        if (root.presetStore.moveManyToGroup(selectedIds, groupId)) {
+            root.selectedRowIds = []
+            root.statusMessage("已将 " + selectedIds.length + " 条链接拖入分组")
         }
     }
 
@@ -187,7 +269,7 @@ Item {
                 id: searchField
                 objectName: "ytbPresetSearchField"
                 width: Math.max(0, parent.width - addLinkBtn.width - addGroupBtn.width
-                                - expandAllBtn.width - collapseAllBtn.width - parent.spacing * 4)
+                                - exportBtn.width - importBtn.width - parent.spacing * 4)
                 height: parent.height
                 placeholderText: "搜索预设名称、分组或链接..."
                 floatingPlaceholder: false
@@ -218,21 +300,23 @@ Item {
             }
 
             AppButton {
-                id: expandAllBtn
+                id: exportBtn
+                objectName: "ytbPresetExportBtn"
                 height: parent.height
-                text: "展开"
+                text: "导出"
                 outlineGhost: true
                 horizontalPadding: PluginTheme.dp(6)
-                onClicked: root.presetStore.expandAll(true)
+                onClicked: root.exportRequested()
             }
 
             AppButton {
-                id: collapseAllBtn
+                id: importBtn
+                objectName: "ytbPresetImportBtn"
                 height: parent.height
-                text: "折叠"
+                text: "导入"
                 outlineGhost: true
                 horizontalPadding: PluginTheme.dp(6)
-                onClicked: root.presetStore.expandAll(false)
+                onClicked: root.importRequested()
             }
         }
 
@@ -265,14 +349,17 @@ Item {
                     required property var modelData
                     readonly property bool isGroup: String(modelData.kind || "link") === "group"
                     readonly property int depth: Number(modelData.depth || 0)
-
-                    readonly property bool selected: root.selectedRowId === String(modelData.id || modelData.url || "")
+                    readonly property string rowUrl: String(modelData.url || "")
+                    readonly property bool selected: !isGroup && root.selectedRowIds.indexOf(rowUrl) >= 0
                     width: Math.max(0, presetListView.width - PluginTheme.dp(8))
                     height: isGroup ? PluginTheme.controlHeight + PluginTheme.dp(4)
                                     : PluginTheme.dp(46)
                     radius: PluginTheme.dp(4)
-                    color: (rowMouse.containsMouse || selected) ? PluginTheme.field : PluginTheme.surface
-                    border.color: selected ? PluginTheme.text : (isGroup ? PluginTheme.border : "transparent")
+                    color: isGroup && groupDropArea.containsDrag
+                           ? Qt.rgba(0.18, 0.48, 0.88, 0.32)
+                           : selected ? Qt.rgba(0.18, 0.48, 0.88, 0.24)
+                           : rowMouse.containsMouse ? PluginTheme.field : PluginTheme.surface
+                    border.color: isGroup ? PluginTheme.border : "transparent"
                     border.width: PluginTheme.physicalPixel
 
                     MouseArea {
@@ -281,8 +368,12 @@ Item {
                         hoverEnabled: true
                         acceptedButtons: Qt.LeftButton | Qt.RightButton
                         onClicked: function(mouse) {
-                            root.selectedRowId = String(presetRowCard.modelData.id || presetRowCard.modelData.url || "")
                             if (mouse.button === Qt.RightButton) {
+                                if (!presetRowCard.isGroup
+                                        && root.selectedRowIds.indexOf(presetRowCard.rowUrl) < 0) {
+                                    root.selectedRowIds = [presetRowCard.rowUrl]
+                                    root.selectionAnchorId = presetRowCard.rowUrl
+                                }
                                 root.contextRow = presetRowCard.modelData
                                 const actions = presetRowCard.isGroup
                                         ? root.buildGroupMenuActions(presetRowCard.modelData)
@@ -292,12 +383,39 @@ Item {
                             }
                             if (presetRowCard.isGroup) {
                                 root.presetStore.toggle(String(presetRowCard.modelData.id || ""))
+                            } else {
+                                root.selectLinkRow(presetRowCard.rowUrl, mouse.modifiers)
                             }
                         }
                         onDoubleClicked: function(mouse) {
                             if (mouse.button === Qt.LeftButton && !presetRowCard.isGroup) {
                                 root.parsePresetRequested(String(presetRowCard.modelData.url || ""))
                             }
+                        }
+                    }
+
+                    DragHandler {
+                        id: linkDragHandler
+                        enabled: !presetRowCard.isGroup
+                        target: null
+                        onActiveChanged: root.draggedLinkId =
+                                active ? presetRowCard.rowUrl : ""
+                    }
+
+                    Drag.active: linkDragHandler.active
+                    Drag.keys: ["preset-link"]
+                    Drag.supportedActions: Qt.MoveAction
+
+                    DropArea {
+                        id: groupDropArea
+                        anchors.fill: parent
+                        keys: ["preset-link"]
+                        enabled: presetRowCard.isGroup
+                        onDropped: function(drop) {
+                            if (root.draggedLinkId.length)
+                                root.moveDraggedLinks(root.draggedLinkId,
+                                                      String(presetRowCard.modelData.id || ""))
+                            drop.acceptProposedAction()
                         }
                     }
 

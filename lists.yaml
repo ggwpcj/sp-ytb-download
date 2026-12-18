@@ -1,9 +1,9 @@
 - name: sp-YTB下载
   id: sp-ytb-download-v1
-  version: '1.38'
+  version: '1.39'
   api_version: 24
   minimum_sp_version: '3.1'
-  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.38/sp-sp-ytb-download-v1-v1.38.pkg
-  sha256: 87675726a3ed2c4b968ea80876b73b06dcc9a0b2176920307488ca7e4ef19720
+  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.39/sp-sp-ytb-download-v1-v1.39.pkg
+  sha256: ''
   author: ggwpcj
-  introduction: 将频道列表底部统计/统一画质/开始下载按钮移至窗口底部任务栏右侧，视频列表底边与侧栏对齐，并将统一画质默认设为 720p
+  introduction: 预设管理支持链接多选拖拽及导入合并导出，下载队列精简为单排操作栏，并优化侧栏选中高亮
