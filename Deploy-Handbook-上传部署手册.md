@@ -18,7 +18,7 @@ sha256    : ba228ce44df5b872bc08a51bb037d4e0e5620800abbcb578b166082019d26677 ✅
 ReleaseTag: v1.40
 Release ID: 487904493
 asset ID  : 901146292 ✅ HASH_MATCH=True
-源码提交  : <回填>
+源码提交  : dd30806
 独立仓库  : https://github.com/ggwpcj/sp-ytb-download
 ```
 
