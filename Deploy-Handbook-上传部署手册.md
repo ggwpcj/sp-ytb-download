@@ -9,15 +9,15 @@
 ## 〇、本次发布前快照（每轮复制一份填写）
 
 ```text
-发布轮次  : v1.41 自定义逐条/预设代理 + 标准一键发布流程 ✅ 2026-12 已完成
+发布轮次  : v1.42 修复导入导出信号名导致界面加载失败 ✅ 2026-12 已完成
 插件名称  : sp-YTB下载（sp-ytb-download-v1）
-版本      : 1.41（最低SP版本 3.1 / 插件API版本 24）
-包名      : sp-sp-ytb-download-v1-v1.41.pkg
-sha256    : 3c840d93c244e5c80392fe27b8b468ed61785cbd9182c785d287e25e08350c94 ✅
-打包输出  : C:\SPytb-buildw\pkg-v1.41（API 24 打包器，5项校验全过）
-ReleaseTag: v1.41
-Release ID: 490010409
-asset ID  : 910613489 ✅ HASH_MATCH=True
+版本      : 1.42（最低SP版本 3.1 / 插件API版本 24）
+包名      : sp-sp-ytb-download-v1-v1.42.pkg
+sha256    : e099393b9c4efbb2ed67551765a2ecc58a37f2333e9668fc5c7304faeece8ed4 ✅
+打包输出  : C:\SPytb-buildw\pkg-v1.42（API 24 打包器，5项校验全过）
+ReleaseTag: v1.42
+Release ID: 490042566
+asset ID  : 910771369 ✅ HASH_MATCH=True
 源码提交  : dd30806
 独立仓库  : https://github.com/ggwpcj/sp-ytb-download
 ```
@@ -201,3 +201,4 @@ Invoke-WebRequest -Uri "https://raw.githubusercontent.com/ggwpcj/sp-ytb-download
 - **v1.39（2026-12）**：预设管理支持链接单选/多选、拖拽分组、分组置顶与排序、默认折叠及 JSON 合并导入/导出；下载队列改为单排筛选和全部开始/暂停、失败重试、清除已完成；侧栏当前页使用整块颜色高亮。
 - **v1.40（2026-12）**：修复 SP `QVariantList` 被 `Array.isArray` 误判为空数组，导致已保存预设链接不显示的问题；改为按列表长度和索引读取，保留原有分组及链接数据。
 - **v1.41（2026-12）**：恢复关闭全局代理后的单视频/队列逐条代理线路选择；新增预设链接与分组独立代理线路（跟随全局/一级代理/二级代理）；新增标准一键发布脚本 `scripts/publish_release.ps1` 并定稿上传部署手册。
+- **v1.42（2026-12）**：修复 `main.qml` 中 `PresetManagerPanel` 导入/导出信号名不匹配（`onExportPresetsRequested`/`onImportPresetsRequested`）导致插件界面加载失败的问题。

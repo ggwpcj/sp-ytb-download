@@ -2732,8 +2732,8 @@ PluginWorkspacePage {
                 copyTextProvider: function(text) { return root.spPlugin.copyText(text) }
                 onParsePresetRequested: function(url) { root.openPresetUrl(url) }
                 onStatusMessage: function(message) { root.statusText = message }
-                onExportRequested: root.choosePresetExportDirectory()
-                onImportRequested: root.choosePresetImportFile()
+                onExportPresetsRequested: root.choosePresetExportDirectory()
+                onImportPresetsRequested: root.choosePresetImportFile()
             }
 
             DownloadQueuePanel {
