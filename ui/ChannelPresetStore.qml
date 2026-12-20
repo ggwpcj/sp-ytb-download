@@ -43,7 +43,9 @@ QtObject {
     function row(entry, depth, isExpanded) {
         const base = Object.assign({id: entry.url, kind: "link", parent: "", route: ""}, entry, {
             depth: depth,
-            expanded: isExpanded === true
+            expanded: isExpanded === true,
+            marked: entry.marked === true,
+            bookmark: entry.bookmark === true
         })
         if (base.kind === "group")
             base.childCount = root.entries.filter(item => item.parent === base.id).length
@@ -179,6 +181,63 @@ QtObject {
         return root.commit(root.entries.filter(entry => entry.kind === "group" || !set.has(entry.url)))
     }
 
+    function setMarkedMany(urls, marked) {
+        const set = new Set(urls || [])
+        if (set.size === 0)
+            return false
+        const targetState = marked === true
+        let changed = false
+        const next = root.entries.map(entry => {
+            if (entry.kind !== "group" && set.has(entry.url) && (entry.marked === true) !== targetState) {
+                changed = true
+                return Object.assign({}, entry, {marked: targetState})
+            }
+            return entry
+        })
+        return !changed || root.commit(next)
+    }
+
+    function toggleBookmark(url) {
+        const target = String(url || "")
+        if (!target)
+            return false
+        const current = root.entries.find(entry => entry.kind !== "group" && entry.url === target)
+        if (!current)
+            return false
+        const enable = current.bookmark !== true
+        const next = root.entries.map(entry => {
+            if (entry.kind === "group")
+                return entry
+            if (entry.url === target)
+                return Object.assign({}, entry, {bookmark: enable})
+            if (entry.bookmark === true)
+                return Object.assign({}, entry, {bookmark: false})
+            return entry
+        })
+        return root.commit(next)
+    }
+
+    function clearMarks(groupId) {
+        const hasGroup = arguments.length > 0 && groupId !== undefined
+        const gid = hasGroup ? String(groupId || "") : ""
+        let changed = false
+        const next = root.entries.map(entry => {
+            if (entry.kind === "group")
+                return entry
+            if (hasGroup && String(entry.parent || "") !== gid)
+                return entry
+            if (entry.marked === true || (!hasGroup && entry.bookmark === true)) {
+                changed = true
+                return Object.assign({}, entry, {
+                    marked: false,
+                    bookmark: hasGroup ? (entry.bookmark === true) : false
+                })
+            }
+            return entry
+        })
+        return !changed || root.commit(next)
+    }
+
     function moveToGroup(id, groupId) {
         return root.moveManyToGroup([id], groupId)
     }
@@ -302,6 +361,10 @@ QtObject {
             }
             if (item.route === "front" || item.route === "second")
                 link.route = item.route
+            if (item.marked === true)
+                link.marked = true
+            if (item.bookmark === true && !next.some(e => e.bookmark === true))
+                link.bookmark = true
             const oldParent = String(item.parent || "")
             if (oldParent && importedIdMap[oldParent])
                 link.parent = importedIdMap[oldParent]

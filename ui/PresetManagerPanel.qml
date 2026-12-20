@@ -156,12 +156,20 @@ Item {
             })
         }
         const actions = []
+        const isMarked = row.marked === true
+        const isBookmarked = row.bookmark === true
         if (multiCount > 1) {
+            actions.push({"text": "标记所选 " + multiCount + " 项为已下载 (✓)", "action": "mark_selected", "available": true})
+            actions.push({"text": "取消所选 " + multiCount + " 项标记", "action": "unmark_selected", "available": true})
             actions.push({"text": "将所选 " + multiCount + " 项移动到分组", "children": moveChildren})
             actions.push({"text": "删除所选 " + multiCount + " 项", "action": "delete_selected", "available": true})
             actions.push({"separator": true})
         }
         actions.push({"text": "立即解析", "action": "parse", "available": true})
+        if (multiCount <= 1) {
+            actions.push({"text": isMarked ? "取消已下载标记 (✓)" : "标记为已下载 (✓)", "action": isMarked ? "unmark_link" : "mark_link", "available": true})
+            actions.push({"text": isBookmarked ? "取消「上次停这」书签 (⚑)" : "设为「上次停这」书签 (⚑)", "action": "toggle_bookmark", "available": true})
+        }
         actions.push({"text": "重命名 / 设置别名", "action": "rename_link", "available": true})
         actions.push({"text": "修改 / 编辑链接", "action": "edit_link", "available": true})
         actions.push({"text": "代理线路", "children": root.buildRouteSubmenu(currentRoute)})
@@ -191,6 +199,9 @@ Item {
                 {"text": "上移分组", "action": "move_up", "available": true},
                 {"text": "下移分组", "action": "move_down", "available": true}
             ]},
+            {"separator": true},
+            {"text": "清除本组已下载标记", "action": "clear_group_marks", "available": true},
+            {"text": "清除全部标记与书签", "action": "clear_all_marks", "available": true},
             {"separator": true},
             {"text": "删除分组（保留组内链接）", "action": "delete_group", "available": true}
         ]
@@ -222,6 +233,27 @@ Item {
                     ? root.selectedUrls : [url]
             root.presetStore.moveManyToGroup(urls, targetGroup)
             root.statusMessage("已移动 " + urls.length + " 条链接")
+        } else if (action === "mark_link") {
+            root.presetStore.setMarkedMany([url], true)
+            root.statusMessage("已标记为已下载 (✓)")
+        } else if (action === "unmark_link") {
+            root.presetStore.setMarkedMany([url], false)
+            root.statusMessage("已取消已下载标记")
+        } else if (action === "mark_selected") {
+            if (root.presetStore.setMarkedMany(root.selectedUrls, true))
+                root.statusMessage("已标记所选 " + root.selectedUrls.length + " 项为已下载 (✓)")
+        } else if (action === "unmark_selected") {
+            if (root.presetStore.setMarkedMany(root.selectedUrls, false))
+                root.statusMessage("已取消所选 " + root.selectedUrls.length + " 项标记")
+        } else if (action === "toggle_bookmark") {
+            root.presetStore.toggleBookmark(url)
+            root.statusMessage(row.bookmark === true ? "已取消进度书签" : "已设为「上次停这」进度书签 (⚑)")
+        } else if (action === "clear_group_marks") {
+            root.presetStore.clearMarks(id)
+            root.statusMessage("已清除本组已下载标记")
+        } else if (action === "clear_all_marks") {
+            root.presetStore.clearMarks()
+            root.statusMessage("已清除全部标记与书签")
         } else if (action === "delete_selected") {
             const count = root.selectedUrls.length
             if (root.presetStore.removeMany(root.selectedUrls)) {
@@ -503,6 +535,7 @@ Item {
                         spacing: PluginTheme.dp(8)
 
                         Text {
+                            id: groupArrowText
                             height: parent.height
                             text: presetRowCard.modelData.expanded ? "▼" : "▶"
                             color: PluginTheme.mutedText
@@ -510,8 +543,49 @@ Item {
                             verticalAlignment: Text.AlignVCenter
                         }
 
+                        // Windows 风格文件夹图标
+                        Item {
+                            id: groupFolderIcon
+                            width: PluginTheme.dp(18)
+                            height: PluginTheme.dp(15)
+                            anchors.verticalCenter: parent.verticalCenter
+
+                            // 文件夹顶部标签
+                            Rectangle {
+                                x: 0
+                                y: 0
+                                width: PluginTheme.dp(8)
+                                height: PluginTheme.dp(4)
+                                radius: PluginTheme.dp(1.5)
+                                color: "#D6A11E"
+                            }
+
+                            // 文件夹背板
+                            Rectangle {
+                                x: 0
+                                y: PluginTheme.dp(2)
+                                width: parent.width
+                                height: PluginTheme.dp(12)
+                                radius: PluginTheme.dp(2)
+                                color: "#E2AE28"
+                            }
+
+                            // 文件夹前盖（展开时略微下移/提亮）
+                            Rectangle {
+                                x: 0
+                                y: presetRowCard.modelData.expanded ? PluginTheme.dp(5) : PluginTheme.dp(4)
+                                width: parent.width
+                                height: presetRowCard.modelData.expanded ? PluginTheme.dp(9) : PluginTheme.dp(10)
+                                radius: PluginTheme.dp(2)
+                                color: presetRowCard.modelData.expanded ? "#F7D154" : "#F2C438"
+                                border.color: "#C89314"
+                                border.width: PluginTheme.physicalPixel
+                            }
+                        }
+
                         Text {
-                            width: Math.max(0, parent.width - groupRouteTag.width - groupCountText.width - PluginTheme.dp(40))
+                            width: Math.max(0, parent.width - groupArrowText.width - groupFolderIcon.width
+                                              - groupRouteTag.width - groupCountText.width - PluginTheme.dp(36))
                             height: parent.height
                             text: String(presetRowCard.modelData.name || "未命名分组")
                             color: PluginTheme.text
@@ -579,8 +653,32 @@ Item {
                             }
                         }
 
+                        Rectangle {
+                            id: linkMarkBadge
+                            visible: presetRowCard.modelData.marked === true
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: visible ? PluginTheme.dp(20) : 0
+                            height: PluginTheme.dp(20)
+                            radius: PluginTheme.dp(4)
+                            color: "#1F7A45"
+                            border.color: "#43C978"
+                            border.width: PluginTheme.physicalPixel
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "✓"
+                                color: "#FFFFFF"
+                                font.family: PluginTheme.fontFamily
+                                font.pixelSize: Math.max(11, PluginTheme.controlFontSize - 1)
+                                font.bold: true
+                            }
+                        }
+
                         Column {
-                            width: Math.max(0, parent.width - linkRouteTag.width - parseNowBtn.width
+                            width: Math.max(0, parent.width - linkMarkBadge.width - linkBookmarkBadge.width
+                                            - linkRouteTag.width - parseNowBtn.width
+                                            - (linkMarkBadge.visible ? PluginTheme.dp(8) : 0)
+                                            - (linkBookmarkBadge.visible ? PluginTheme.dp(8) : 0)
                                             - (linkRouteTag.visible ? PluginTheme.dp(62) : PluginTheme.dp(50)))
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: PluginTheme.dp(2)
@@ -588,7 +686,8 @@ Item {
                             Text {
                                 width: parent.width
                                 text: String(presetRowCard.modelData.alias || presetRowCard.modelData.url || "")
-                                color: PluginTheme.text
+                                color: presetRowCard.modelData.marked === true && presetRowCard.modelData.bookmark !== true
+                                       ? PluginTheme.mutedText : PluginTheme.text
                                 font.family: PluginTheme.fontFamily
                                 font.pixelSize: PluginTheme.controlFontSize
                                 font.bold: String(presetRowCard.modelData.alias || "").length > 0
@@ -603,6 +702,27 @@ Item {
                                 font.family: PluginTheme.fontFamily
                                 font.pixelSize: Math.max(10, PluginTheme.controlFontSize - 2)
                                 elide: Text.ElideMiddle
+                            }
+                        }
+
+                        Rectangle {
+                            id: linkBookmarkBadge
+                            visible: presetRowCard.modelData.bookmark === true
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: visible ? PluginTheme.dp(68) : 0
+                            height: PluginTheme.dp(18)
+                            radius: PluginTheme.dp(3)
+                            color: "#7A4512"
+                            border.color: "#F2A23A"
+                            border.width: PluginTheme.physicalPixel
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "⚑ 上次停这"
+                                color: "#FFE3B3"
+                                font.family: PluginTheme.fontFamily
+                                font.pixelSize: Math.max(10, PluginTheme.controlFontSize - 2)
+                                font.bold: true
                             }
                         }
 

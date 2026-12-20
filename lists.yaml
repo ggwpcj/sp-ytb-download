@@ -1,9 +1,9 @@
 - name: sp-YTB下载
   id: sp-ytb-download-v1
-  version: '1.42'
+  version: '1.43'
   api_version: 24
   minimum_sp_version: '3.1'
-  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.42/sp-sp-ytb-download-v1-v1.42.pkg
-  sha256: e099393b9c4efbb2ed67551765a2ecc58a37f2333e9668fc5c7304faeece8ed4
+  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.43/sp-sp-ytb-download-v1-v1.43.pkg
+  sha256: d2c49505d630e4f794e2a174831b30b2748d10b874fae61cdcc88519e46c03a3
   author: ggwpcj
-  introduction: 修复 PresetManagerPanel 导入导出信号名不匹配导致界面加载失败的问题
+  introduction: 预设管理分组新增 Windows 风格文件夹图标，链接新增「✓ 已下载」标记与「⚑ 上次停这」进度书签（支持批量标记与导入导出保留）
