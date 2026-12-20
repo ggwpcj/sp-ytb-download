@@ -214,7 +214,8 @@ Item {
                                      || String(modelData.videoTaskStatus || "") === "paused"
                                      || String(modelData.subtitleTaskStatus || "") === "paused"
                                      || modelData.queuedWaiting === true
-                    showRouteSelector: false
+                    showRouteSelector: root.hostPage.showPerTaskRoute
+                    onRouteSelected: function(taskId, route) { root.hostPage.setTaskRoute(taskId, route) }
                     onQualitySelected: function(taskId, index) { root.hostPage.setTaskQuality(taskId, index) }
                     onSubtitleSelected: function(taskId, index) { root.hostPage.setTaskSubtitle(taskId, index) }
                     onCoverFailed: function(taskId) {

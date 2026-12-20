@@ -4,3 +4,5 @@ bin
 docs
 # 本地打包工具目录，不打入发布包。
 sp-plugin-packager
+# 本地发布辅助脚本，不打入发布包。
+scripts

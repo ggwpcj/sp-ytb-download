@@ -39,7 +39,7 @@ PluginWorkspacePage {
         {"label": "一级代理", "value": "front"}
     ]
     property string routeValue: String(root.spPlugin.get("route", "second"))
-    property bool unifiedProxy: true
+    property bool unifiedProxy: root.spPlugin.get("unifiedProxy", true) !== false
     property int unifiedQualityHeight: 720
     readonly property var unifiedQualityOptions: [
         {"label": "统一画质", "height": 0},
@@ -103,7 +103,7 @@ PluginWorkspacePage {
     readonly property int preparationMaximumRequestFailures: 3
     readonly property int taskSpacing: PluginTheme.dp(8)
     property bool batchMode: false
-    readonly property bool showPerTaskRoute: root.batchMode && !root.unifiedProxy
+    readonly property bool showPerTaskRoute: !root.unifiedProxy
     readonly property int taskCardHeight: PluginTheme.dp(78)
                                           + PluginTheme.controlHeight
                                           + PluginTheme.dp(4)
@@ -562,8 +562,10 @@ PluginWorkspacePage {
         if (!input.length)
             return
         root.channelErrorText = ""
-        const route = root.selectedToolbarRoute()
         const sourceUrl = root.currentPresetUrl
+        const presetRoute = presetStore.effectiveRoute(sourceUrl)
+        const route = (presetRoute === "front" || presetRoute === "second")
+                ? presetRoute : root.selectedToolbarRoute()
         if (root.playlistRequestId.length && root.playlistSourceUrl === sourceUrl)
             return
         root.cancelListRequest("playlist")
@@ -754,7 +756,9 @@ PluginWorkspacePage {
             return
         }
         root.channelErrorText = ""
-        const route = root.selectedToolbarRoute()
+        const presetRoute = inputs.length === 1 ? presetStore.effectiveRoute(inputs[0]) : ""
+        const route = (presetRoute === "front" || presetRoute === "second")
+                ? presetRoute : root.selectedToolbarRoute()
         if (!root.spPlugin.checkProxy(route, "解析视频"))
             return
         root.enqueueInputs(inputs, route)
@@ -888,7 +892,9 @@ PluginWorkspacePage {
         root.cancelListRequest("channel")
         root.cancelListRequest("playlist")
         root.channelErrorText = ""
-        const route = root.selectedToolbarRoute()
+        const presetRoute = presetStore.effectiveRoute(url)
+        const route = (presetRoute === "front" || presetRoute === "second")
+                ? presetRoute : root.selectedToolbarRoute()
         const preset = root.channelPresets.find(row => row.url === url)
         if (preset && preset.rows && preset.rows.length) {
             const filteredCached = root.filterChannelRows(preset.rows)
@@ -1396,6 +1402,7 @@ PluginWorkspacePage {
 
     function setUnifiedProxyEnabled(enabled) {
         root.unifiedProxy = enabled === true
+        root.spPlugin.set("unifiedProxy", root.unifiedProxy)
         if (!root.unifiedProxy || taskModel.count <= 1)
             return
         const route = String(taskModel.get(0).routeValue || "second")
@@ -2166,7 +2173,7 @@ PluginWorkspacePage {
             return
         }
         if (kind === "import_presets") {
-            const imported = root.presetStore.mergeImported((result || {}).entries || [])
+            const imported = presetStore.mergeImported((result || {}).entries || [])
             if (!imported.success) {
                 root.statusText = "导入失败，无法保存合并后的预设"
                 return
@@ -2610,11 +2617,11 @@ PluginWorkspacePage {
             if (requestId !== root.pendingPresetFileId)
                 return
             root.pendingPresetFileId = ""
-            const selectedPaths = Array.isArray(paths) ? paths : []
-            if (!completed || !selectedPaths.length || !String(selectedPaths[0] || "").length)
+            const hasPaths = paths && paths.length !== undefined && Number(paths.length) > 0
+            if (!completed || !hasPaths || !String(paths[0] || "").length)
                 return
             const submitted = root.runWorker("", "import_presets", "import_presets", {
-                "path": String(selectedPaths[0])
+                "path": String(paths[0])
             })
             if (!submitted)
                 root.statusText = "无法启动预设导入"
@@ -2756,7 +2763,7 @@ PluginWorkspacePage {
                     root.routeValue = route
                     root.spPlugin.checkProxy(route, "选择下载线路")
                     root.spPlugin.set("route", route)
-                    if (taskModel.count === 1 || (taskModel.count > 1 && root.unifiedProxy)) {
+                    if (root.unifiedProxy) {
                         for (let i = 0; i < taskModel.count; ++i)
                             taskModel.setProperty(i, "routeValue", route)
                     }

@@ -1,9 +1,9 @@
 - name: sp-YTB下载
   id: sp-ytb-download-v1
-  version: '1.40'
+  version: '1.41'
   api_version: 24
   minimum_sp_version: '3.1'
-  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.40/sp-sp-ytb-download-v1-v1.40.pkg
-  sha256: ba228ce44df5b872bc08a51bb037d4e0e5620800abbcb578b166082019d26677
+  package: https://github.com/ggwpcj/sp-ytb-download/releases/download/v1.41/sp-sp-ytb-download-v1-v1.41.pkg
+  sha256: 3c840d93c244e5c80392fe27b8b468ed61785cbd9182c785d287e25e08350c94
   author: ggwpcj
-  introduction: 修复预设存储读取误判导致已有链接无法显示的问题，保留原有分组及链接数据
+  introduction: 恢复单视频及队列逐条自定义代理线路选择，新增预设链接与分组独立代理线路及标准一键发布脚本

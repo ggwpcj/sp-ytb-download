@@ -6,48 +6,62 @@ QtObject {
     required property var entries
     required property var commit
 
+    // Session-only expansion state: every plugin launch starts with all groups collapsed.
+    property var expandedMap: ({})
+
     readonly property var rows: {
         const result = []
+        const exp = root.expandedMap || ({})
         for (const entry of root.entries) {
             if (entry.parent)
                 continue
-            result.push(root.row(entry, 0))
-            if (entry.kind === "group" && entry.expanded)
+            const isExpanded = entry.kind === "group" && exp[entry.id] === true
+            result.push(root.row(entry, 0, isExpanded))
+            if (isExpanded)
                 for (const child of root.entries)
                     if (child.parent === entry.id)
-                        result.push(root.row(child, 1))
+                        result.push(root.row(child, 1, false))
         }
         return result
     }
 
     readonly property var groups: {
         const result = []
+        const exp = root.expandedMap || ({})
         for (const entry of root.entries) {
             if (entry.kind === "group") {
                 const count = root.entries.filter(item => item.parent === entry.id).length
-                result.push(Object.assign({}, entry, {childCount: count}))
+                result.push(Object.assign({}, entry, {
+                    childCount: count,
+                    expanded: exp[entry.id] === true
+                }))
             }
         }
         return result
     }
 
-    function row(entry, depth) {
-        const base = Object.assign({id: entry.url, kind: "link", parent: ""}, entry, {depth: depth})
+    function row(entry, depth, isExpanded) {
+        const base = Object.assign({id: entry.url, kind: "link", parent: "", route: ""}, entry, {
+            depth: depth,
+            expanded: isExpanded === true
+        })
         if (base.kind === "group")
             base.childCount = root.entries.filter(item => item.parent === base.id).length
         return base
     }
 
-    function add(url, alias, parentGroup) {
+    function add(url, alias, parentGroup, route) {
         if (!url || root.entries.length >= 2048 || root.entries.some(entry => entry.url === url))
             return false
         const entry = {url: url, alias: String(alias || "").trim(), rows: []}
+        if (route === "front" || route === "second")
+            entry.route = route
         if (parentGroup && root.entries.some(item => item.id === parentGroup && item.kind === "group"))
             entry.parent = parentGroup
         return root.commit(root.entries.concat([entry]))
     }
 
-    function addFromText(text, parentGroup, alias) {
+    function addFromText(text, parentGroup, alias, route) {
         const entries = root.entries.slice()
         const known = new Set(entries.map(entry => entry.url))
         const validParent = parentGroup && entries.some(item => item.id === parentGroup && item.kind === "group")
@@ -63,6 +77,8 @@ QtObject {
             else {
                 known.add(url)
                 const item = {url: url, alias: singleAlias, rows: []}
+                if (route === "front" || route === "second")
+                    item.route = route
                 if (validParent)
                     item.parent = validParent
                 entries.push(item)
@@ -81,8 +97,9 @@ QtObject {
         let serial = Date.now()
         while (root.entries.some(entry => entry.id === "group-" + serial))
             ++serial
-        return root.commit([{id: "group-" + serial, kind: "group", name: trimmed, expanded: false}]
-                           .concat(root.entries))
+        const newGroup = {id: "group-" + serial, kind: "group", name: trimmed}
+        // Insert new group at the top of the list.
+        return root.commit([newGroup].concat(root.entries))
     }
 
     function update(id, patch) {
@@ -103,6 +120,25 @@ QtObject {
         return root.update(id, {alias: String(alias || "").trim()})
     }
 
+    function setRoute(id, route) {
+        const normalized = (route === "front" || route === "second") ? route : ""
+        return root.update(id, {route: normalized})
+    }
+
+    function effectiveRoute(url) {
+        const entry = root.entries.find(item => item.url === url)
+        if (!entry)
+            return ""
+        if (entry.route === "front" || entry.route === "second")
+            return entry.route
+        if (entry.parent) {
+            const group = root.entries.find(item => item.id === entry.parent && item.kind === "group")
+            if (group && (group.route === "front" || group.route === "second"))
+                return group.route
+        }
+        return ""
+    }
+
     function editLink(oldUrl, newUrl, alias) {
         const normalized = ChannelInput.favoriteUrl([String(newUrl || "").trim()])
         if (!normalized)
@@ -117,19 +153,18 @@ QtObject {
 
     function toggle(id) {
         const group = root.entries.find(entry => entry.id === id && entry.kind === "group")
-        return !!group && root.update(id, {expanded: !group.expanded})
+        if (!group)
+            return false
+        const next = Object.assign({}, root.expandedMap || ({}))
+        next[id] = next[id] !== true
+        root.expandedMap = next
+        return true
     }
 
-    function expandAll(expanded) {
-        let changed = false
-        const next = root.entries.map(entry => {
-            if (entry.kind === "group" && entry.expanded !== expanded) {
-                changed = true
-                return Object.assign({}, entry, {expanded: expanded})
-            }
-            return entry
-        })
-        return !changed || root.commit(next)
+    function setGroupExpanded(id, expanded) {
+        const next = Object.assign({}, root.expandedMap || ({}))
+        next[id] = expanded === true
+        root.expandedMap = next
     }
 
     function remove(id) {
@@ -137,157 +172,36 @@ QtObject {
             .map(entry => entry.parent === id ? Object.assign({}, entry, {parent: ""}) : entry))
     }
 
-    function move(id, group, before) {
-        if (id === before)
-            return true
-        const next = root.entries.slice()
-        const index = next.findIndex(entry => entry.url === id)
-        if (index < 0 || (group && !next.some(entry => entry.id === group && entry.kind === "group")))
+    function removeMany(urls) {
+        const set = new Set(urls || [])
+        if (set.size === 0)
             return false
-        const item = Object.assign({}, next.splice(index, 1)[0], {parent: group})
-        const target = before ? next.findIndex(entry => entry.url === before) : -1
-        next.splice(target < 0 ? next.length : target, 0, item)
-        return root.commit(next)
+        return root.commit(root.entries.filter(entry => entry.kind === "group" || !set.has(entry.url)))
     }
 
     function moveToGroup(id, groupId) {
-        const next = root.entries.slice()
-        const index = next.findIndex(entry => entry.url === id)
-        if (index < 0)
-            return false
-        if (groupId && !next.some(entry => entry.id === groupId && entry.kind === "group"))
-            return false
-        next[index] = Object.assign({}, next[index], {parent: groupId || ""})
-        if (groupId) {
-            for (let i = 0; i < next.length; ++i) {
-                if (next[i].id === groupId) {
-                    next[i] = Object.assign({}, next[i], {expanded: true})
-                    break
-                }
-            }
-        }
-        return root.commit(next)
+        return root.moveManyToGroup([id], groupId)
     }
 
-    function moveManyToGroup(ids, groupId) {
-        const selected = new Set(Array.from(ids || []).map(id => String(id || "")))
-        if (!selected.size || (groupId && !root.entries.some(item =>
-                item.id === groupId && item.kind === "group")))
+    function moveManyToGroup(urls, groupId) {
+        const set = new Set(urls || [])
+        if (set.size === 0)
             return false
-        let moved = 0
+        if (groupId && !root.entries.some(item => item.id === groupId && item.kind === "group"))
+            return false
+        let changed = false
         const next = root.entries.map(entry => {
-            if (entry.kind === "group" || !selected.has(String(entry.url || "")))
-                return entry
-            ++moved
-            return Object.assign({}, entry, {parent: groupId || ""})
+            if (entry.kind !== "group" && set.has(entry.url) && String(entry.parent || "") !== String(groupId || "")) {
+                changed = true
+                return Object.assign({}, entry, {parent: groupId || ""})
+            }
+            return entry
         })
-        if (!moved)
-            return false
-        if (groupId) {
-            const groupIndex = next.findIndex(entry => entry.id === groupId)
-            next[groupIndex] = Object.assign({}, next[groupIndex], {expanded: true})
-        }
+        if (!changed)
+            return true
+        if (groupId)
+            root.setGroupExpanded(groupId, true)
         return root.commit(next)
-    }
-
-    function removeMany(ids) {
-        const selected = new Set(Array.from(ids || []).map(id => String(id || "")))
-        const next = root.entries.filter(entry =>
-            entry.kind === "group" || !selected.has(String(entry.url || "")))
-        return next.length !== root.entries.length && root.commit(next)
-    }
-
-    function mergeImported(importedEntries) {
-        const result = {success: false, groupsAdded: 0, linksAdded: 0, duplicates: 0, invalid: 0, limited: 0}
-        if (!Array.isArray(importedEntries))
-            return result
-
-        const next = root.entries.slice()
-        const groupsByName = new Map()
-        const knownUrls = new Set()
-        const importedGroupIds = new Map()
-        for (const entry of next) {
-            if (entry.kind === "group") {
-                const nameKey = String(entry.name || "").trim().toLowerCase()
-                if (nameKey && !groupsByName.has(nameKey))
-                    groupsByName.set(nameKey, String(entry.id || ""))
-            } else if (entry.url) {
-                knownUrls.add(String(entry.url))
-            }
-        }
-
-        let serial = Date.now()
-        const uniqueGroupId = function() {
-            let id = "group-" + serial++
-            while (next.some(entry => entry.id === id))
-                id = "group-" + serial++
-            return id
-        }
-
-        for (const source of importedEntries) {
-            if (!source || typeof source !== "object" || source.kind !== "group")
-                continue
-            const name = String(source.name || "").trim()
-            const sourceId = String(source.id || "")
-            if (!name) {
-                ++result.invalid
-                continue
-            }
-            const nameKey = name.toLowerCase()
-            let groupId = groupsByName.get(nameKey) || ""
-            if (!groupId && next.filter(entry => entry.kind === "group").length < 64
-                    && next.length < 2048) {
-                groupId = uniqueGroupId()
-                next.push({id: groupId, kind: "group", name: name, expanded: false})
-                groupsByName.set(nameKey, groupId)
-                ++result.groupsAdded
-            } else if (!groupId) {
-                ++result.limited
-            }
-            if (sourceId && groupId)
-                importedGroupIds.set(sourceId, groupId)
-        }
-
-        for (const source of importedEntries) {
-            if (!source || typeof source !== "object" || source.kind === "group")
-                continue
-            const rawUrl = String(source.url || "").trim()
-            const url = ChannelInput.favoriteUrl([rawUrl])
-            if (!url) {
-                ++result.invalid
-                continue
-            }
-            if (knownUrls.has(url)) {
-                ++result.duplicates
-                continue
-            }
-            if (next.length >= 2048) {
-                ++result.limited
-                continue
-            }
-            const entry = Object.assign({}, source, {
-                url: url,
-                alias: String(source.alias || "").trim(),
-                rows: Array.isArray(source.rows) ? source.rows : []
-            })
-            delete entry.id
-            delete entry.kind
-            const sourceParent = String(source.parent || "")
-            const parent = importedGroupIds.get(sourceParent)
-                    || (next.some(item => item.id === sourceParent && item.kind === "group")
-                        ? sourceParent : "")
-            if (parent)
-                entry.parent = parent
-            else
-                delete entry.parent
-            knownUrls.add(url)
-            next.push(entry)
-            ++result.linksAdded
-        }
-
-        const added = result.groupsAdded + result.linksAdded
-        result.success = added === 0 || root.commit(next)
-        return result
     }
 
     function moveStep(id, direction) {
@@ -297,8 +211,7 @@ QtObject {
             return false
         const current = next[index]
         const sameParent = function(item) {
-            return (item.kind === "group") === (current.kind === "group")
-                    && String(item.parent || "") === String(current.parent || "")
+            return String(item.parent || "") === String(current.parent || "")
         }
         let target = -1
         if (direction < 0) {
@@ -326,5 +239,76 @@ QtObject {
         const item = next.splice(index, 1)[0]
         next.unshift(item)
         return root.commit(next)
+    }
+
+    function mergeImported(importedEntries) {
+        const incoming = Array.isArray(importedEntries) ? importedEntries : []
+        const next = root.entries.slice()
+        const existingUrls = new Set(next.filter(e => e.kind !== "group").map(e => e.url))
+        const groupIdByName = Object.create(null)
+        for (const entry of next) {
+            if (entry.kind === "group" && entry.name)
+                groupIdByName[String(entry.name)] = String(entry.id)
+        }
+        const importedIdMap = Object.create(null)
+        let addedGroups = 0
+        let addedLinks = 0
+        let skipped = 0
+        let serial = Date.now()
+        for (const item of incoming) {
+            if (!item || item.kind !== "group")
+                continue
+            const name = String(item.name || "").trim()
+            if (!name)
+                continue
+            const oldId = String(item.id || "")
+            if (groupIdByName[name]) {
+                if (oldId)
+                    importedIdMap[oldId] = groupIdByName[name]
+                continue
+            }
+            if (next.length >= 2048 || next.filter(e => e.kind === "group").length >= 64)
+                continue
+            while (next.some(e => e.id === "group-" + serial))
+                ++serial
+            const newId = "group-" + serial
+            ++serial
+            const grp = {id: newId, kind: "group", name: name}
+            if (item.route === "front" || item.route === "second")
+                grp.route = item.route
+            next.unshift(grp)
+            groupIdByName[name] = newId
+            if (oldId)
+                importedIdMap[oldId] = newId
+            ++addedGroups
+        }
+        for (const item of incoming) {
+            if (!item || item.kind === "group")
+                continue
+            const url = ChannelInput.favoriteUrl([String(item.url || "").trim()]) || String(item.url || "").trim()
+            if (!url)
+                continue
+            if (existingUrls.has(url)) {
+                ++skipped
+                continue
+            }
+            if (next.length >= 2048)
+                break
+            existingUrls.add(url)
+            const link = {
+                url: url,
+                alias: String(item.alias || "").trim(),
+                rows: Array.isArray(item.rows) ? item.rows : []
+            }
+            if (item.route === "front" || item.route === "second")
+                link.route = item.route
+            const oldParent = String(item.parent || "")
+            if (oldParent && importedIdMap[oldParent])
+                link.parent = importedIdMap[oldParent]
+            next.push(link)
+            ++addedLinks
+        }
+        const ok = (!addedGroups && !addedLinks) || root.commit(next)
+        return {ok: ok, addedGroups: addedGroups, addedLinks: addedLinks, skipped: skipped}
     }
 }

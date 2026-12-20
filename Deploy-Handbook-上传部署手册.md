@@ -9,15 +9,15 @@
 ## 〇、本次发布前快照（每轮复制一份填写）
 
 ```text
-发布轮次  : v1.40 修复预设已保存链接加载为空 ✅ 2026-12 已完成
+发布轮次  : v1.41 自定义逐条/预设代理 + 标准一键发布流程 ✅ 2026-12 已完成
 插件名称  : sp-YTB下载（sp-ytb-download-v1）
-版本      : 1.40（最低SP版本 3.1 / 插件API版本 24）
-包名      : sp-sp-ytb-download-v1-v1.40.pkg
-sha256    : ba228ce44df5b872bc08a51bb037d4e0e5620800abbcb578b166082019d26677 ✅
-打包输出  : C:\SPytb-buildw\pkg-v1.40-r1（API 24 打包器，5项校验全过）
-ReleaseTag: v1.40
-Release ID: 487904493
-asset ID  : 901146292 ✅ HASH_MATCH=True
+版本      : 1.41（最低SP版本 3.1 / 插件API版本 24）
+包名      : sp-sp-ytb-download-v1-v1.41.pkg
+sha256    : 3c840d93c244e5c80392fe27b8b468ed61785cbd9182c785d287e25e08350c94 ✅
+打包输出  : C:\SPytb-buildw\pkg-v1.41（API 24 打包器，5项校验全过）
+ReleaseTag: v1.41
+Release ID: 490010409
+asset ID  : 910613489 ✅ HASH_MATCH=True
 源码提交  : dd30806
 独立仓库  : https://github.com/ggwpcj/sp-ytb-download
 ```
@@ -52,7 +52,23 @@ SP 校验：线上 lists.yaml 的 sha256 == 实际下载的 pkg 文件哈希
 
 ---
 
-## 三、完整部署步骤（按顺序执行，禁止跳步）
+## 三、标准一键发布流程（推荐，防出错）
+
+每次发布新版本前，先完成以下步骤：
+1. 通过 `py_compile` 与 QML 检查，确认源码无语法错误；
+2. 同步更新 `METADATA.yaml` 的 `插件版本`、`ui/SettingsPanel.qml` 中的显示版本号，以及 `lists.yaml` 的 `version` 与 `introduction`；
+3. 确认 `.sp-package-ignore` 包含 `bin`、`docs`、`sp-plugin-packager`、`scripts`；
+4. 运行标准发布脚本（自动执行：打包到全新输出目录 -> 创建/更新 GitHub Release -> 上传 `.pkg` -> 代理回下载并校验 `HASH_MATCH=True` -> 回写 `lists.yaml` 的 `version` / `package` / `sha256` -> `git commit` & `git -c http.sslBackend=openssl push origin main` -> 立即还原不含 Token 的 `origin`）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File "D:\sp-YTB下载\scripts\publish_release.ps1" -Push
+```
+
+> 仅打包校验不推 Git 时，去掉 `-Push` 即可。脚本内已强制校验 `origin` 必须为 `https://github.com/ggwpcj/sp-ytb-download.git`，绝不会误推到其他仓库。
+
+---
+
+## 四、手动分步部署说明（备查，按顺序执行）
 
 ### 步骤 1：确认开发阶段已验收
 回到《开发操作手册 DevOps-Handbook-开发操作手册.md》勾完「四、本地验收清单」全项；源码已 commit。**未验收不发版。**
@@ -184,3 +200,4 @@ Invoke-WebRequest -Uri "https://raw.githubusercontent.com/ggwpcj/sp-ytb-download
 - **v1.24（2026-12 基线）**：新版 SP 原生 QML + Python 视频下载插件（`sp-ytb-download-v1`，最低 SP 版本 `3.1`，API 版本 `24`），支持在线解析优先 + 本地 `yt-dlp`/`qjs` 兜底、按需下载 `ffmpeg` 混流、音轨优先中文/原声、频道预设与播放清单批量解析、SP 公共下载器断点续传与单域名证书隔离信任。
 - **v1.39（2026-12）**：预设管理支持链接单选/多选、拖拽分组、分组置顶与排序、默认折叠及 JSON 合并导入/导出；下载队列改为单排筛选和全部开始/暂停、失败重试、清除已完成；侧栏当前页使用整块颜色高亮。
 - **v1.40（2026-12）**：修复 SP `QVariantList` 被 `Array.isArray` 误判为空数组，导致已保存预设链接不显示的问题；改为按列表长度和索引读取，保留原有分组及链接数据。
+- **v1.41（2026-12）**：恢复关闭全局代理后的单视频/队列逐条代理线路选择；新增预设链接与分组独立代理线路（跟随全局/一级代理/二级代理）；新增标准一键发布脚本 `scripts/publish_release.ps1` 并定稿上传部署手册。

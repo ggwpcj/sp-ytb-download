@@ -1,7 +1,7 @@
 启用: true
 插件ID: sp-ytb-download-v1
 插件名称: sp-YTB下载
-插件版本: '1.40'
+插件版本: '1.41'
 最低SP版本: '3.1'
 插件API版本: 24
 后端入口: worker/main.py
